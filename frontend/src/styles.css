@@ -1,0 +1,417 @@
+/* ============================================================
+   SampahKu — Design System "Eco Marketplace" (sesuai referensi Stitch)
+   Kanvas #FAF8FF · kartu putih · primer #00652C/#15803D · aksen #22C55E
+   Harga finansial amber #D97706 · teks slate · radius kartu 16-24px
+   Sentuhan ulang dari desain luxury sebelumnya mengikuti ZIP referensi.
+   ============================================================ */
+:root{
+  --primary:#00652C; --primary-600:#15803D; --primary-dark:#166534; --emerald-deep:#14532D;
+  --accent:#22C55E; --accent-soft:#DCFCE7; --amber:#D97706; --amber-dark:#B45309; --amber-bg:#FEF3C7;
+  --bg:#FAF8F3; --bg-soft:#F3EFE3; --bg-softer:#F8FAFC; --card:#FFFFFF;
+  --border:#E7E2D6; --border-soft:#E7E2D6; --lavender:#F3EFE3;
+  --text:#131B2E; --text-2:#334155; --muted:#64748B;
+  --ok:#15803D; --ok-bg:#DCFCE7; --warn:#B45309; --warn-bg:#FEF3C7; --bad:#BA1A1A; --bad-bg:#FFDAD6;
+  --font-sans:'Plus Jakarta Sans',system-ui,sans-serif;
+  --font-serif:'Fraunces','Playfair Display',Georgia,serif;
+  --emerald-950:#062A20; --emerald-900:#0B3D2E; --gold:#C9A961; --gold-light:#E9DDB8;
+  --shadow-1:0 1px 2px rgba(11,61,46,.05),0 1px 3px rgba(11,61,46,.06);
+  --shadow-2:0 2px 6px rgba(11,61,46,.06),0 12px 28px rgba(11,61,46,.08);
+  --shadow-3:0 -8px 24px rgba(15,23,42,.10);
+  --ease:cubic-bezier(.22,.61,.36,1); --dur:200ms;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;font-family:var(--font-sans);background:var(--bg);color:var(--text);font-size:16px;line-height:1.5;background-image:radial-gradient(60rem 30rem at 85% -10%,rgba(201,169,97,.10),transparent 60%)}
+h1,h2{font-family:var(--font-serif);letter-spacing:-.01em;color:var(--text);font-weight:600}
+h3{letter-spacing:-.015em;color:var(--text)}
+button{font-family:inherit;cursor:pointer;transition:transform var(--dur) var(--ease),background var(--dur) var(--ease),box-shadow var(--dur) var(--ease)}
+button:active{transform:scale(.98)}
+a{color:var(--primary-600)}
+:focus-visible{outline:3px solid rgba(34,197,94,.55);outline-offset:2px;border-radius:8px}
+input,select{font-family:inherit;padding:12px 14px;border:1px solid #CBD5E1;border-radius:12px;background:#fff;font-size:16px;width:100%;min-height:48px;color:var(--text)}
+input:focus,select:focus{border-color:var(--emerald-900);box-shadow:0 0 0 3px rgba(201,169,97,.35);outline:none}
+input[type=checkbox]{width:22px;height:22px;min-height:22px;accent-color:var(--primary-600)}
+input[type=range]{accent-color:var(--primary-600);min-height:32px}
+.btn{background:var(--primary-600);color:#fff;border:none;padding:13px 22px;border-radius:12px;font-weight:700;font-size:15px;min-height:50px;min-width:48px;box-shadow:var(--shadow-1);display:inline-flex;align-items:center;justify-content:center;gap:8px;text-decoration:none}
+.btn:hover{background:var(--primary-dark)}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+.btn.secondary{background:#EEF2FF;color:var(--primary);border:1px solid #E2E8F0}
+.btn.secondary:hover{background:var(--lavender)}
+.btn.ghost-green{background:#F0FDF4;border:1px solid #BBF7D0;color:var(--primary-600)}
+.btn.danger{background:var(--bad)} .btn.warn{background:#D97706;color:#fff}
+.btn.small{padding:9px 16px;font-size:14px;min-height:44px;border-radius:12px}
+.btn.pill{border-radius:999px}
+.gold-rule{height:1px;background:var(--border);border:none;margin:14px 0}
+.serif{font-family:var(--font-sans)} /* kompatibilitas: referensi tidak memakai serif */
+.num,.price-row b,.wallet-balance,.amount{font-variant-numeric:tabular-nums;font-feature-settings:'tnum'}
+.card{background:var(--card);border:1px solid var(--border-soft);border-radius:16px;padding:18px;box-shadow:var(--shadow-1)}
+.badge{display:inline-flex;align-items:center;gap:4px;padding:4px 11px;border-radius:999px;font-size:12px;font-weight:700;line-height:1.35}
+.b-ok{background:#F0FDF4;color:#16A34A;border:1px solid #BBF7D0}
+.b-warn{background:var(--amber-bg);color:var(--amber-dark);border:1px solid #FDE68A}
+.b-bad{background:var(--bad-bg);color:#93000A}
+.b-gray{background:#F1F5F9;color:#475569}
+.b-primary{background:#F0FDF4;color:var(--primary-600);border:1px solid #BBF7D0}
+.b-amber{background:#FFF7ED;color:var(--amber-dark);border:1px solid #FED7AA}
+.chip{padding:10px 16px;min-height:44px;border-radius:999px;border:1.5px solid var(--border);background:#fff;font-weight:600;font-size:14px;white-space:nowrap;color:#475569}
+.chip.active{background:var(--emerald-900);border-color:var(--emerald-900);color:var(--gold-light)}
+.muted{color:var(--muted)} .small{font-size:13.5px} .bold{font-weight:800}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.grid{display:grid;gap:14px} .grid2{grid-template-columns:repeat(auto-fill,minmax(290px,1fr))} .grid3{grid-template-columns:repeat(auto-fill,minmax(220px,1fr))}
+/* Header terang ala aplikasi */
+.topbar{position:sticky;top:0;z-index:30;background:linear-gradient(120deg,var(--emerald-950),var(--emerald-900));border-bottom:2px solid var(--gold);padding:10px 22px;display:flex;align-items:center;gap:12px;flex-wrap:wrap;box-shadow:var(--shadow-2)}
+.logo{display:flex;align-items:center;gap:9px;font-family:var(--font-serif);font-size:23px;font-weight:700;color:#fff;letter-spacing:.01em}
+.logo .gold{color:var(--gold)} .logo span{color:#fff}
+.logo-badge{width:40px;height:40px;flex:none;border-radius:13px;background:var(--emerald-950);border:1.5px solid var(--gold);color:var(--gold-light);display:flex;align-items:center;justify-content:center;font-size:21px;box-shadow:var(--shadow-1)}
+.avatar-circle{width:42px;height:42px;flex:none;border-radius:50%;background:var(--gold);color:var(--emerald-950);border:1.5px solid var(--gold-light);display:flex;align-items:center;justify-content:center;font-weight:800;font-size:15px;position:relative}
+.icon-btn{width:44px;height:44px;flex:none;border-radius:50%;border:1px solid var(--border-soft);background:#fff;box-shadow:var(--shadow-1);display:flex;align-items:center;justify-content:center;font-size:18px;position:relative;color:var(--text-2)}
+.icon-btn .dot{position:absolute;top:9px;right:10px;width:9px;height:9px;border-radius:50%;background:#DC2626;border:2px solid #fff}
+.navbtn{background:none;border:none;font-weight:700;color:#C7D6CC;padding:9px 14px;min-height:44px;border-radius:999px;font-size:14px}
+.navbtn:hover{color:#fff;background:rgba(255,255,255,.10)}
+.navbtn.active{background:rgba(201,169,97,.18);border:1px solid rgba(201,169,97,.6);color:var(--gold-light)}
+.wallet-chip{background:rgba(201,169,97,.16);border:1px solid rgba(201,169,97,.6);color:var(--gold-light);border-radius:999px;padding:8px 14px;font-weight:800;font-variant-numeric:tabular-nums}
+.wrap{max-width:880px;margin:0 auto;padding:24px 20px 64px}
+.wrap-wide{max-width:1280px}
+@media(max-width:760px){ .wrap{max-width:600px;padding:18px 16px 120px} .wrap-wide{max-width:600px} }
+.wrap>.card,.wrap>section.card{margin-bottom:14px}
+/* Hero beranda */
+.hero{background:linear-gradient(125deg,var(--emerald-950),var(--emerald-900) 55%,#14532D);border:1px solid rgba(201,169,97,.45);color:#fff;border-radius:26px;padding:24px;margin-bottom:16px;box-shadow:var(--shadow-2);position:relative;overflow:hidden}
+.hero::after{content:'♻';position:absolute;right:-18px;bottom:-42px;font-size:170px;color:rgba(255,255,255,.10);line-height:1}
+.hero h1{color:#fff;font-weight:600;font-size:clamp(27px,4.5vw,40px);line-height:1.15;margin:0 0 8px}
+.hero p{color:#DCFCE7;max-width:480px;margin:0}
+/* Kartu penawaran pengepul (referensi daftar penawaran) */
+.offer-card{overflow:hidden;padding:0!important}
+.offer-banner{background:linear-gradient(90deg,var(--emerald-900),#14532D);color:var(--gold-light);font-weight:800;font-size:13px;padding:9px 16px;display:flex;justify-content:space-between;align-items:center}
+.offer-banner.amber{background:linear-gradient(90deg,#F59E0B,#D97706)}
+.offer-banner.plain{background:#F7F3E8;color:var(--emerald-900)}
+.offer-body{padding:16px 18px 18px}
+.thumb-tile{width:64px;height:64px;flex:none;border-radius:16px;background:linear-gradient(145deg,#F7F3E8,#EAF3EC);border:1px solid var(--border-soft);display:flex;align-items:center;justify-content:center;font-size:30px}
+.icon-tile{width:48px;height:48px;flex:none;border-radius:14px;background:#F3EFE3;color:var(--emerald-900);display:flex;align-items:center;justify-content:center;font-size:22px}
+.icon-tile.green{background:#F0FDF4}
+.avatar{width:56px;height:56px;border-radius:16px;background:linear-gradient(145deg,#F0FDF4,#EAEDFF);display:flex;align-items:center;justify-content:center;font-size:26px;flex:none}
+.collector-card{cursor:pointer}
+.collector-card:hover{box-shadow:var(--shadow-2)}
+.estimate-box{background:#F7F3E8;border:1px solid #EDE3C8;border-radius:16px;padding:12px 16px;display:flex;justify-content:space-between;align-items:center;gap:12px;margin:12px 0}
+.amount{color:var(--primary-600);font-family:var(--font-serif);font-weight:700;font-size:24px;letter-spacing:-.01em}
+.amount.amber{color:var(--amber)}
+.price-row{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:12px 0;border-bottom:1px solid var(--border-soft)}
+.queue-front{background:#FFFBEB;border:1.5px solid #F59E0B;border-radius:20px;padding:16px;margin:10px 0;box-shadow:var(--shadow-1)}
+/* Banner detail pengepul */
+.detail-banner{border-radius:24px;overflow:hidden;background:linear-gradient(125deg,#14532D,#15803D 60%,#22C55E);color:#fff;padding:22px;position:relative;box-shadow:var(--shadow-2)}
+.detail-banner .emoji-bg{position:absolute;right:14px;top:8px;font-size:92px;opacity:.22}
+.info3{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:12px 0}
+.info3 .mini{background:#fff;border:1px solid var(--border-soft);border-radius:16px;padding:12px 8px;text-align:center;box-shadow:var(--shadow-1)}
+.info-alert{background:#F0FDF4;border:1px solid #BBF7D0;border-radius:18px;padding:14px 16px;display:flex;gap:12px;align-items:flex-start;margin:12px 0;color:#14532D}
+/* Kartu metode / jadwal (radio card) */
+.method-card{display:flex;gap:12px;align-items:flex-start;width:100%;text-align:left;background:#fff;border:1.5px solid var(--border);border-radius:18px;padding:14px 16px;min-height:56px}
+.method-card.selected{border-color:var(--primary-600);background:#F0FDF4;box-shadow:0 0 0 2px rgba(34,197,94,.2)}
+.method-card:disabled{opacity:.55;cursor:not-allowed}
+.radio-dot{width:24px;height:24px;flex:none;border-radius:50%;border:2px solid #94A3B8;display:flex;align-items:center;justify-content:center;margin-top:2px;background:#fff}
+.method-card.selected .radio-dot{border-color:var(--primary-600);background:var(--primary-600);color:#fff;font-size:13px}
+/* Indikator langkah checkout */
+.steps-head{display:flex;gap:6px;margin:8px 0 4px}
+.steps-head .seg{flex:1}
+.steps-head .bar{height:5px;border-radius:99px;background:#E2E8F0}
+.steps-head .bar.on{background:var(--primary-600)}
+.steps-head .lbl{font-size:11.5px;color:var(--muted);font-weight:600;margin-top:5px;display:block}
+.steps-head .seg.on .lbl{color:var(--primary-600)}
+/* Stepper vertikal pelacakan */
+.vstep{list-style:none;margin:14px 0;padding:0}
+.vstep li{position:relative;padding:0 0 22px 40px;color:var(--muted);font-weight:600;font-size:14.5px}
+.vstep li::before{content:'';position:absolute;left:14px;top:30px;bottom:-2px;width:2.5px;background:#E2E8F0;border-radius:99px}
+.vstep li:last-child::before{display:none}
+.vstep .dot{position:absolute;left:0;top:0;width:30px;height:30px;border-radius:50%;background:#E2E8F0;color:#64748B;display:flex;align-items:center;justify-content:center;font-size:13px}
+.vstep li.done{color:var(--text)} .vstep li.done .dot{background:var(--primary-600);color:#fff}
+.vstep li.done::before{background:var(--primary-600)}
+.vstep li.current .dot{background:#DCFCE7;border:2px solid var(--primary-600);color:var(--primary-600)}
+.vstep .est{display:block;font-size:12.5px;color:var(--muted);font-weight:500}
+.vstep li.cancelled{color:var(--bad)} .vstep li.cancelled .dot{background:var(--bad);color:#fff}
+/* Chat */
+.bubble{max-width:80%;padding:12px 16px;border-radius:20px;margin:7px 0;font-size:14.5px;box-shadow:var(--shadow-1);background:#fff;border:1px solid var(--border-soft)}
+.bubble.me{background:var(--primary-600);color:#fff;margin-left:auto;border-bottom-right-radius:6px;border:none}
+.bubble.them{margin-right:auto;border-bottom-left-radius:6px}
+.bubble .meta{font-size:11px;opacity:.75;text-align:right;margin-top:4px}
+.date-pill{display:inline-block;background:#EAEDFF;color:#475569;border-radius:999px;padding:4px 14px;font-size:12px;font-weight:600;margin:10px auto}
+/* Bottom nav + FAB tengah */
+.bottomnav{display:none}
+@media(max-width:760px){
+  .bottomnav{display:flex;position:fixed;bottom:0;left:0;right:0;background:var(--emerald-950);border-top:2px solid var(--gold);z-index:35;justify-content:space-around;align-items:flex-end;padding:8px 6px calc(8px + env(safe-area-inset-bottom));box-shadow:0 -4px 16px rgba(15,23,42,.05)}
+  .bottomnav button{background:none;border:none;font-size:11px;font-weight:700;color:#AFC8B8;display:flex;flex-direction:column;align-items:center;gap:2px;min-width:60px;min-height:48px;justify-content:flex-end;position:relative}
+  .bottomnav button.active{color:var(--gold-light)}
+  .bottomnav .fab{width:58px;height:58px;min-width:58px;border-radius:50%;background:linear-gradient(145deg,#22C55E,#15803D);color:#fff;font-size:25px;justify-content:center;box-shadow:0 8px 18px rgba(6,42,32,.4);margin-top:-26px;border:3px solid var(--gold)}
+  .bn-badge{position:absolute;top:0;right:8px;background:#DC2626;color:#fff;font-size:10px;min-width:18px;height:18px;border-radius:99px;display:flex;align-items:center;justify-content:center;padding:0 4px}
+  .hide-mobile{display:none}
+  .sticky-cart{bottom:88px!important}
+}
+.sticky-cart{position:fixed;left:50%;transform:translateX(-50%);bottom:18px;z-index:40;background:#0F172A;color:#fff;border-radius:999px;padding:13px 22px;display:flex;gap:16px;align-items:center;box-shadow:var(--shadow-3);max-width:94vw;min-height:52px;font-variant-numeric:tabular-nums}
+.sticky-bar{position:sticky;bottom:0;z-index:20;background:#fff;border-top:1px solid var(--border-soft);border-radius:20px 20px 0 0;box-shadow:0 -6px 20px rgba(15,23,42,.07);padding:14px 16px;display:flex;gap:14px;align-items:center;justify-content:space-between;margin-top:16px}
+/* Node Lab */
+.node-box{display:inline-flex;align-items:center;justify-content:center;min-width:48px;min-height:48px;padding:8px 14px;border-radius:12px;background:#fff;border:2px solid var(--primary-600);font-weight:800;margin:3px;font-variant-numeric:tabular-nums}
+.node-box.top{background:var(--primary-600);color:#fff}
+.stack-visual{display:flex;flex-direction:column;align-items:flex-start;gap:2px}
+.stack-visual .node-box{min-width:200px;justify-content:flex-start}
+.arrow{color:var(--muted);font-weight:800}
+table{width:100%;border-collapse:collapse;font-size:14.5px}
+th,td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--border-soft);vertical-align:top}
+thead th{position:sticky;top:57px;background:#F8FAFC;z-index:2;color:var(--muted);font-size:11.5px;text-transform:uppercase;letter-spacing:.05em}
+.bar-track{background:#E2E8F0;border-radius:999px;height:10px;overflow:hidden} .bar-fill{background:linear-gradient(90deg,var(--primary-600),var(--accent));height:100%;border-radius:999px}
+.receipt{border:1.5px dashed var(--gold);border-radius:16px;padding:18px;background:#FFFBEB}
+.log{background:#0F172A;color:#A7F3D0;border-radius:12px;padding:12px 14px;font-size:12.5px;max-height:180px;overflow:auto;font-family:ui-monospace,monospace;white-space:pre-wrap}
+.lab-dark{background:linear-gradient(160deg,var(--emerald-950),var(--emerald-900));color:#F0FDF4;border-color:var(--gold)}
+.lab-dark h3{color:#fff} .lab-dark .muted{color:#BBF7D0}
+.err{background:var(--bad-bg);color:#93000A;padding:13px 17px;border-radius:14px;font-weight:600;margin:10px 0}
+.okmsg{background:#F0FDF4;color:var(--primary-dark);padding:13px 17px;border-radius:14px;font-weight:600;margin:10px 0;border:1px solid #BBF7D0}
+.empty{text-align:center;padding:38px;color:var(--muted)}
+.tree-node{margin-left:20px;border-left:1px solid var(--border);padding-left:8px}
+.tree-node>.tree-label{font-weight:600;padding:4px 0}
+.lab-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:16px}
+/* Dompet SampahPay (referensi profil) */
+.wallet-card{background:linear-gradient(130deg,var(--emerald-950),var(--emerald-900) 55%,#166534);border:1px solid rgba(201,169,97,.5);color:#fff;border-radius:24px;padding:22px 24px;box-shadow:var(--shadow-2);position:relative;overflow:hidden}
+.wallet-card::after{content:'♻';position:absolute;right:-14px;bottom:-38px;font-size:130px;color:rgba(255,255,255,.10);line-height:1}
+.wallet-card .chip-line{width:48px;height:34px;border-radius:9px;background:linear-gradient(135deg,var(--gold-light),var(--gold));margin:12px 0}
+.wallet-balance{font-family:var(--font-serif);font-size:clamp(30px,5vw,42px);font-weight:600;color:var(--gold-light);line-height:1.1}
+.wallet-quick{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:14px 0}
+.wallet-quick button{background:#fff;border:1px solid var(--border-soft);border-radius:18px;padding:12px 4px;display:flex;flex-direction:column;align-items:center;gap:7px;font-size:12px;font-weight:700;color:var(--text-2);min-height:76px;box-shadow:var(--shadow-1)}
+.wallet-quick .ic{width:46px;height:46px;border-radius:50%;background:#F2F3FF;display:flex;align-items:center;justify-content:center;font-size:20px;color:var(--primary-600)}
+.menu-row{display:flex;gap:12px;align-items:center;width:100%;text-align:left;background:none;border:none;border-bottom:1px solid var(--border-soft);padding:14px 2px;min-height:52px;font-size:15px;color:var(--text)}
+.menu-row .ic{width:42px;height:42px;flex:none;border-radius:50%;background:#F2F3FF;display:flex;align-items:center;justify-content:center;font-size:18px}
+.menu-row .chev{margin-left:auto;color:var(--muted)}
+.toggle{width:54px;height:32px;flex:none;border-radius:999px;background:#CBD5E1;border:none;position:relative}
+.toggle::after{content:'';position:absolute;top:3px;left:3px;width:26px;height:26px;border-radius:50%;background:#fff;box-shadow:var(--shadow-1);transition:left var(--dur) var(--ease)}
+.toggle.on{background:var(--primary-600)} .toggle.on::after{left:25px}
+/* Bottom sheet tarik saldo */
+.sheet{background:#fff;border-radius:24px 24px 0 0;box-shadow:var(--shadow-3);padding:14px 22px 26px;border:1px solid var(--border-soft)}
+.sheet .grab{width:52px;height:5px;border-radius:99px;background:#E2E8F0;margin:2px auto 14px}
+.bank-chip{border:1.5px solid var(--border);background:#fff;border-radius:14px;padding:12px 10px;font-weight:800;font-size:14px;min-height:52px;text-align:center}
+.bank-chip.selected{border-color:var(--primary-600);background:#F0FDF4;color:var(--primary-600);box-shadow:0 0 0 2px rgba(34,197,94,.2)}
+/* PIN */
+.pin-dots{display:flex;gap:12px;justify-content:center;margin:16px 0}
+.pin-dots span{width:16px;height:16px;border-radius:50%;border:2px solid var(--primary-600);background:transparent}
+.pin-dots span.filled{background:var(--primary-600)}
+.pin-steps{display:flex;gap:8px;margin-bottom:14px}
+.pin-steps .ps{flex:1;text-align:center;font-size:12.5px;font-weight:700;color:var(--muted);padding:8px 4px;border-bottom:3px solid var(--border)}
+.pin-steps .ps.active{color:var(--primary-600);border-color:var(--primary-600)}
+.pin-pad{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;max-width:300px;margin:0 auto}
+.pin-pad button{height:56px;border-radius:16px;border:1px solid var(--border-soft);background:#fff;font-size:20px;font-weight:800;min-width:48px;box-shadow:var(--shadow-1)}
+.pin-pad button:hover{border-color:var(--accent);background:#F0FDF4}
+/* Stepper berat */
+.stepper-ctrl{display:flex;align-items:center;gap:6px}
+.stepper-ctrl button{width:48px;height:48px;flex:none;border-radius:50%;border:1.5px solid var(--border);background:#fff;font-size:20px;font-weight:800;color:var(--primary-600)}
+.stepper-ctrl button:hover{border-color:var(--primary-600);background:#F0FDF4}
+.stepper-ctrl input{width:82px;text-align:center;font-weight:800;border-radius:999px}
+/* Toast */
+.toast{position:fixed;left:50%;transform:translateX(-50%);bottom:96px;z-index:60;background:#0F172A;color:#fff;border-radius:14px;padding:10px 18px;display:flex;gap:16px;align-items:center;box-shadow:var(--shadow-3);max-width:94vw;animation:toast-in var(--dur) var(--ease)}
+.toast button{background:none;border:none;color:var(--gold-light);font-weight:800;font-size:15px;min-height:44px}
+@keyframes toast-in{from{opacity:0;transform:translate(-50%,10px)}to{opacity:1;transform:translate(-50%,0)}}
+/* Skeleton */
+.skeleton{border-radius:12px;background:linear-gradient(100deg,#E2E8F0 40%,#F1F5F9 50%,#E2E8F0 60%);background-size:200% 100%;animation:skel 1.4s infinite;min-height:20px}
+@keyframes skel{from{background-position:180% 0}to{background-position:-20% 0}}
+/* Login */
+.login-hero{text-align:center;margin-bottom:18px}
+.login-logo{width:96px;height:96px;margin:0 auto 12px;border-radius:50%;background:linear-gradient(145deg,#22C55E,#15803D);display:flex;align-items:center;justify-content:center;font-size:46px;color:#fff;box-shadow:0 0 0 12px #DCFCE7;position:relative}
+.seg{display:flex;background:#F3EFE3;border-radius:999px;padding:4px;gap:4px}
+.seg button{flex:1;border:none;background:transparent;border-radius:999px;padding:11px 10px;font-weight:700;font-size:14px;color:#475569;min-height:46px}
+.seg button.active{background:#fff;color:var(--primary-600);box-shadow:var(--shadow-1)}
+.field-label{display:flex;align-items:center;gap:7px;font-weight:700;font-size:14px;margin:14px 0 7px;color:var(--text-2)}
+.input-icon{position:relative}
+.input-icon .fi{position:absolute;left:14px;top:50%;transform:translateY(-50%);font-size:16px;pointer-events:none}
+.input-icon input{padding-left:44px}
+.input-icon .eye{position:absolute;right:8px;top:50%;transform:translateY(-50%);background:none;border:none;font-size:17px;min-width:44px;min-height:44px}
+.quick-tile{flex:1;background:#fff;border:1px solid var(--border-soft);border-radius:18px;padding:14px 6px;display:flex;flex-direction:column;align-items:center;gap:8px;font-weight:700;font-size:13px;min-height:82px;box-shadow:var(--shadow-1);color:var(--text-2)}
+.quick-tile .ic{font-size:24px}
+/* Admin sidebar */
+.admin-layout{display:flex;gap:18px;align-items:flex-start}
+.admin-side{width:248px;flex:none;background:#fff;border:1px solid var(--border-soft);border-radius:20px;padding:16px;box-shadow:var(--shadow-1);position:sticky;top:76px}
+.admin-side .side-item{display:flex;align-items:center;gap:10px;width:100%;text-align:left;background:none;border:none;border-radius:12px;padding:11px 12px;font-weight:700;font-size:14px;color:var(--text-2);min-height:46px}
+.admin-side .side-item.active{background:#F7F3E8;color:var(--emerald-900);box-shadow:inset 3px 0 0 var(--gold)}
+.admin-main{flex:1;min-width:0}
+.stat-card{background:#fff;border:1px solid var(--border-soft);border-radius:20px;padding:18px;box-shadow:var(--shadow-1)}
+.stat-card .ic{width:46px;height:46px;border-radius:14px;background:#DCFCE7;display:flex;align-items:center;justify-content:center;font-size:21px;float:right}
+.stat-big{font-family:var(--font-serif);font-size:28px;font-weight:700;letter-spacing:-.01em}
+@media(max-width:860px){
+  .admin-layout{flex-direction:column}
+  .admin-side{width:100%;position:static;display:flex;overflow-x:auto;gap:8px;padding:10px}
+  .admin-side .side-item{width:auto;white-space:nowrap}
+  .admin-side .side-head,.admin-side .side-foot{display:none}
+}
+@media(prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important}
+  html{scroll-behavior:auto}
+}
+/* ============================================================
+   Responsif DESKTOP (≥761px): konten melebar & multi-kolom.
+   Mobile (≤760px) tetap satu kolom + bottom-nav (aturan di atas).
+   ============================================================ */
+@media(min-width:761px){
+  .topbar{padding:12px 28px}
+  .hero{padding:38px 40px}
+  .hero h1{max-width:640px}
+  /* Grid dua kolom untuk halaman detail & keranjang (>=880px wrap) */
+  .desktop-2col{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;align-items:start}
+  .desktop-2col>*{min-width:0}
+  .desktop-2col .span2{grid-column:1/-1}
+  .desktop-2col>.card{height:100%}
+  /* Daftar kartu penawaran memanfaatkan lebar desktop */
+  .grid2{grid-template-columns:repeat(auto-fill,minmax(340px,1fr))}
+  /* Bottom sheet tarik saldo tetap proporsional di layar lebar */
+  .sheet{max-width:720px;margin-left:auto;margin-right:auto}
+  .sticky-bar{border-radius:20px}
+  .bottomnav{display:none!important}
+}
+@media(min-width:1100px){
+  .grid2{grid-template-columns:repeat(auto-fill,minmax(360px,1fr))}
+}
+
+/* ============================================================
+   Emerald Auth (dari ZIP referensi emerald-auth-demo)
+   Kartu krem, panel diagonal emerald beranimasi, aksen emas,
+   label input mengambang. Desktop: dua panel; mobile: satu panel.
+   ============================================================ */
+.auth-page{min-height:100vh;display:flex;flex-direction:column;align-items:stretch;justify-content:flex-start;position:relative;background:#f8f7f4 radial-gradient(circle at 20% 20%,rgba(212,175,55,.10),transparent 50%)}
+.border-shell{width:100%;flex:1;min-height:100vh;padding:0;border-radius:0;background:transparent;box-shadow:none}
+.auth-card{position:relative;width:100%;height:100%;min-height:100vh;overflow:hidden;isolation:isolate;border-radius:0;background:#fdfcf9}
+.curved-shape,.curved-shape2{position:absolute;pointer-events:none}
+.curved-shape{z-index:2;inset:0;width:auto;height:auto;background:linear-gradient(135deg,#022c22,#064e3b 58%,#065f46);clip-path:polygon(38% 0,100% 0,100% 100%,62% 100%);transition:clip-path .9s cubic-bezier(.77,0,.175,1) .1s;filter:drop-shadow(-2px 0 0 rgba(246,230,180,.9))}
+.curved-shape2{display:none}
+.auth-card.active .curved-shape{clip-path:polygon(0 0,36% 0,60% 100%,0 100%);transition-delay:.1s}
+.auth-card.active .curved-shape2{display:none}
+.form-box,.info-content{position:absolute;top:0;height:100%}
+.form-box{width:50%;z-index:5;display:flex;flex-direction:column;justify-content:center}
+.form-box form{width:100%;max-width:430px;margin:0 auto}
+.form-box.login{left:0;padding:0 56px 0 64px;transition:opacity .45s ease,transform .55s cubic-bezier(.77,0,.175,1);transition-delay:.35s}
+.form-box.register{right:0;padding:34px 42px 20px 84px;opacity:0;transform:translateX(32px);pointer-events:none;transition:opacity .45s ease,transform .55s cubic-bezier(.77,0,.175,1)}
+.auth-card.active .form-box.login{opacity:0;transform:translateX(-32px);pointer-events:none;transition-delay:0s}
+.auth-card.active .form-box.register{opacity:1;transform:translateX(0);pointer-events:auto;transition-delay:.35s}
+.auth-brand{font-family:var(--font-serif);font-weight:700;font-size:16px;color:#064e3b;margin-bottom:2px;text-align:center}
+.form-title{color:#022c22;font-family:var(--font-serif);font-size:32px;font-weight:700;letter-spacing:-.02em;margin-bottom:8px;text-align:center}
+.form-subtitle{color:#526861;font-size:12.5px;line-height:1.55;margin-bottom:4px;text-align:center}
+.input-box{position:relative;height:48px;margin-top:16px}
+.form-box.register .input-box{height:44px;margin-top:10px}
+.input-box input{width:100%;height:100%;padding:14px 38px 4px 4px;color:#0f2922;background:transparent;border:0;border-bottom:1.5px solid rgba(6,78,59,.24);border-radius:0;outline:none;font-size:14.5px;font-weight:500;transition:border-color .3s ease;min-height:0}
+.input-box input:focus,.input-box input:not(:placeholder-shown){border-bottom-color:#047857;box-shadow:none}
+.input-box input:focus-visible{box-shadow:0 2px 0 rgba(4,120,87,.15)}
+.input-box label{position:absolute;top:54%;left:4px;transform:translateY(-50%);color:#526861;font-size:14px;font-weight:500;pointer-events:none;transition:top .25s ease,font-size .25s ease,color .25s ease}
+.input-box input:focus~label,.input-box input:not(:placeholder-shown)~label{top:4px;font-size:11.5px;font-weight:600;color:#047857}
+.password-toggle{position:absolute;right:2px;top:12px;width:28px;height:28px;display:grid;place-items:center;color:#82928b;background:transparent;border:0;cursor:pointer}
+.password-toggle svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:1.6}
+.password-toggle:hover{color:#047857}
+.form-options{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:13px;font-size:11.5px;color:#526861}
+.remember{display:inline-flex;align-items:center;gap:6px;cursor:pointer}
+.remember input{width:15px;height:15px;min-height:15px;accent-color:#047857}
+.text-link{color:#047857;text-decoration:none;font-weight:600;background:none;border:none;cursor:pointer;font-size:11.5px;padding:4px}
+.text-link:hover,.switch-btn:hover{color:#064e3b;text-decoration:underline}
+.btn-submit{width:100%;height:46px;margin-top:22px;border:1px solid rgba(212,175,55,.55);border-radius:12px;background:linear-gradient(135deg,#022c22,#064e3b 60%,#065f46);color:#f6e6b4;font-size:14px;font-weight:700;letter-spacing:.05em;cursor:pointer;transition:transform .2s ease,border-color .2s ease,box-shadow .2s ease;box-shadow:0 7px 16px rgba(2,44,34,.12)}
+.btn-submit:hover{transform:translateY(-1px);border-color:#d4af37;box-shadow:0 10px 20px rgba(2,44,34,.16);background:linear-gradient(135deg,#022c22,#064e3b 60%,#065f46);color:#f6e6b4}
+.btn-submit:active{transform:translateY(0)}
+.btn-submit:focus-visible,.switch-btn:focus-visible,.text-link:focus-visible,.password-toggle:focus-visible{outline:2px solid #d4af37;outline-offset:3px}
+.switch-row{margin-top:14px;text-align:center;color:#526861;font-size:13.5px}
+.switch-btn{margin-left:4px;background:none;border:0;color:#047857;font-size:13.5px;font-weight:700;cursor:pointer}
+.demo-row{margin-top:14px;text-align:center;font-size:11.5px;color:#82928b}
+.demo-row button{background:none;border:none;color:#047857;font-weight:700;cursor:pointer;font-size:11.5px;padding:2px 3px}
+.demo-row button:hover{text-decoration:underline}
+.info-content{width:44%;z-index:4;display:flex;flex-direction:column;justify-content:center;pointer-events:none}
+.info-content.login{right:0;text-align:right;align-items:flex-end;padding:0 72px 0 80px;transition:opacity .45s ease,transform .55s cubic-bezier(.77,0,.175,1);transition-delay:.35s}
+.info-content.register{left:0;text-align:left;align-items:flex-start;padding:0 72px 0 64px;opacity:0;transform:translateX(-32px);transition:opacity .45s ease,transform .55s cubic-bezier(.77,0,.175,1)}
+.auth-card.active .info-content.login{opacity:0;transform:translateX(32px);transition-delay:0s}
+.auth-card.active .info-content.register{opacity:1;transform:translateX(0);transition-delay:.35s}
+.gold-heading{max-width:230px;margin-bottom:10px;color:#f6e6b4;font-family:var(--font-serif);font-size:34px;line-height:1.12;font-weight:700}
+.gold-heading em{font-weight:600}
+.info-copy{max-width:220px;color:rgba(248,247,244,.88);font-size:13.5px;line-height:1.6}
+.ornament{display:flex;align-items:center;gap:8px;width:82px;margin-top:27px;opacity:.8}
+.ornament span{height:1px;flex:1;background:#d4af37}
+.ornament i{width:6px;height:6px;border:1px solid #d4af37;transform:rotate(45deg)}
+.auth-page .page-note{position:absolute;left:64px;bottom:18px;color:#82928b;font-size:11px;letter-spacing:.08em;text-transform:uppercase;text-align:left;z-index:6}
+.auth-toast{position:fixed;left:50%;top:18px;bottom:auto;z-index:60;max-width:min(480px,calc(100vw - 32px));padding:12px 18px;border:1px solid rgba(212,175,55,.45);border-radius:12px;background:#022c22;color:#f6e6b4;font-size:13px;line-height:1.45;text-align:center;box-shadow:0 12px 32px rgba(2,44,34,.2);cursor:pointer;animation:toast-in .25s ease}
+@media(max-width:720px){
+  .auth-page{padding:22px 14px;align-items:center;justify-content:center}
+  .border-shell{height:auto;min-height:0}
+  .auth-page .page-note{position:static}
+  .border-shell{max-width:440px;border-radius:19px}
+  .auth-card{height:auto;min-height:500px;border-radius:17.5px}
+  .curved-shape,.curved-shape2,.info-content{display:none}
+  .form-box{width:100%;min-height:500px;padding:38px 30px 32px!important}
+  .form-box.login{position:relative;left:auto;opacity:1;transform:none;pointer-events:auto;transition:none}
+  .form-box.register{position:absolute;inset:0;min-height:500px;opacity:0;transform:translateX(24px);pointer-events:none}
+  .auth-card.active .form-box.login{position:absolute;opacity:0;transform:translateX(-24px);pointer-events:none}
+  .auth-card.active .form-box.register{position:relative;opacity:1;transform:translateX(0);pointer-events:auto}
+  .form-title{font-size:32px}
+  .auth-page .page-note{font-size:10px}
+}
+@media(max-width:360px){.form-box{padding-left:23px!important;padding-right:23px!important}.form-options{font-size:10.5px}}
+
+/* ============================================================
+   Emerald Auth — skala DESKTOP PENUH bergaya kartu demo aslinya:
+   kartu besar berbingkai emas mengisi layar desktop, diagonal
+   clip-path mengikuti ukuran kartu; mobile tetap kartu 440px.
+   ============================================================ */
+.auth-page{align-items:center;justify-content:center;padding:28px 22px;gap:18px}
+.border-shell{width:100%;max-width:1180px;display:flex;height:min(760px,calc(100vh - 56px));min-height:560px;padding:1.5px;border-radius:24px;background:linear-gradient(135deg,rgba(246,230,180,.9),rgba(168,127,36,.55) 45%,rgba(6,78,59,.35));box-shadow:0 24px 56px -20px rgba(2,44,34,.28)}
+.auth-card{flex:1;min-width:0;min-height:0;height:auto;border-radius:22.5px}
+.form-box form{max-width:460px}
+.form-box.login{padding:0 72px}
+.form-box.register{padding:40px 72px 24px 92px}
+.gold-heading{font-size:44px;max-width:320px}
+.info-copy{max-width:310px;font-size:15px}
+.info-content.login{padding:0 72px 0 130px}
+.info-content.register{padding:0 90px 0 72px}
+.auth-page .page-note{position:static;text-align:center}
+@media(max-width:720px){
+  .auth-page{padding:22px 14px}
+  .border-shell{max-width:440px;height:auto;min-height:0;border-radius:19px;padding:1.5px}
+  .auth-card{height:auto;min-height:520px;border-radius:17.5px}
+}
+
+/* ============================================================
+   Emerald Auth — FULL DESKTOP: lingkaran emerald di KANAN saja.
+   Panel hijau berupa lingkaran besar yang menonjol dari tepi
+   kanan layar (bukan diagonal); form selalu di kolom kiri,
+   baik mode Masuk maupun Daftar. Mobile tetap satu panel.
+   ============================================================ */
+@media(min-width:721px){
+  .auth-page{padding:0;align-items:stretch;justify-content:flex-start}
+  .border-shell{max-width:none;height:100vh;min-height:100vh;padding:0;border-radius:0;box-shadow:none;background:transparent}
+  .auth-card{height:100vh;min-height:100vh;border-radius:0}
+  .curved-shape{inset:auto;width:82vmax;height:82vmax;right:-36vmax;top:50%;transform:translateY(-50%);border-radius:50%;clip-path:none;filter:none;border:1.5px solid #f6e6b4;background:linear-gradient(150deg,#022c22,#064e3b 55%,#065f46);box-shadow:inset 0 0 140px rgba(0,0,0,.28);transition:transform .9s cubic-bezier(.77,0,.175,1)}
+  .auth-card.active .curved-shape{clip-path:none;transform:translateY(-50%) scale(1.03)}
+  .curved-shape2{display:none}
+  .form-box.login{padding:0 56px 0 72px}
+  .form-box.register{left:0;right:auto;padding:34px 56px 20px 72px}
+  .info-content.register{left:auto;right:0;text-align:right;align-items:flex-end;padding:0 72px 0 80px}
+  .auth-page .page-note{position:absolute;left:72px;bottom:18px}
+}
+
+/* ============================================================
+   Emerald Auth — panel hijau DI KIRI dengan bentuk diagonal
+   seperti demo awal; saat Daftar diklik panel BERPUTAR 180°
+   mengelilingi pusat kartu hingga berada di kanan (bukan slide).
+   Form Masuk di kanan, form Daftar di kiri. Full desktop.
+   ============================================================ */
+@media(min-width:721px){
+  .curved-shape{inset:0;width:auto;height:auto;transform:rotate(0deg);transform-origin:center center;border:none;border-radius:0;clip-path:polygon(0 0,62% 0,38% 100%,0 100%);filter:drop-shadow(2px 0 0 rgba(246,230,180,.9));transition:transform .95s cubic-bezier(.77,0,.175,1)}
+  .auth-card.active .curved-shape{clip-path:polygon(0 0,62% 0,38% 100%,0 100%);transform:rotate(180deg)}
+  .form-box.login{left:auto;right:0;padding:0 64px 0 104px}
+  .form-box.register{left:0;right:auto;padding:34px 56px 20px 72px}
+  .info-content.login{right:auto;left:0;text-align:left;align-items:flex-start;padding:0 80px 0 72px}
+  .info-content.register{left:auto;right:0;text-align:right;align-items:flex-end;padding:0 72px 0 80px}
+  .auth-page .page-note{left:auto;right:72px;color:#82928b}
+  .auth-page:has(.auth-card.active) .page-note{left:72px;right:auto;color:#82928b}
+}
+
+/* Alamat & titik penjemputan (ala checkout Shopee) */
+.addr-overlay{position:fixed;inset:0;z-index:90;background:rgba(6,42,32,.48);display:flex;align-items:flex-end;justify-content:center;padding:0}
+.addr-sheet{background:#fff;width:min(680px,100%);max-height:90vh;overflow:auto;border-radius:24px 24px 0 0;padding:14px 22px 26px;box-shadow:0 -12px 40px rgba(6,42,32,.3);animation:toast-in .25s ease}
+.addr-grab{width:52px;height:5px;border-radius:99px;background:#E2E8F0;margin:2px auto 14px}
+@media(min-width:721px){.addr-overlay{align-items:center;padding:22px}.addr-sheet{border-radius:24px}}
+.addr-item{display:flex;gap:12px;align-items:flex-start;width:100%;text-align:left;background:#fff;border:1.5px solid var(--border);border-radius:16px;padding:14px 16px;cursor:pointer}
+.addr-item.selected{border-color:var(--primary-600);background:#F0FDF4;box-shadow:0 0 0 2px rgba(34,197,94,.2)}
+.addr-chosen{display:flex;gap:12px;align-items:flex-start;background:#F8F7F2;border:1px solid var(--border);border-radius:16px;padding:14px 16px;margin-bottom:6px}
+.addr-empty{background:#FFFBEB;border:1px solid #FDE68A;border-radius:16px;padding:12px 16px;font-size:14px;margin-bottom:6px}
+.addr-top-card{border-top:3px solid var(--primary-600)}
+.addr-dash{border-top:2px dashed var(--border-strong,#D8CFBB);margin-top:12px}
+.search-btn{position:absolute;right:6px;top:50%;transform:translateY(-50%);width:44px;height:44px;border-radius:50%;border:none;background:var(--primary-600);color:#fff;font-size:19px;line-height:1}
+.search-btn:hover{background:var(--primary-dark)}
+
+.chat-photo{width:min(280px,100%);border-radius:14px;display:block;margin-bottom:6px}
+.photo-preview{display:flex;gap:12px;align-items:center;background:#F0FDF4;border:1px solid #BBF7D0;border-radius:16px;padding:10px 12px;margin:10px 0;flex-wrap:wrap}
+.photo-preview img{width:72px;height:72px;object-fit:cover;border-radius:12px}
+.cam-box{background:#fff;width:min(560px,100%);border-radius:24px;padding:18px 20px 22px}
+.cam-video{width:100%;border-radius:16px;background:#0F172A;max-height:55vh;object-fit:cover;margin:12px 0;display:block}
