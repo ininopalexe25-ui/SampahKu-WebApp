@@ -11,8 +11,10 @@ import {
   QrCode, RefreshCw, Leaf, Cloud, Trees, Droplets, Settings, Lock, Headphones, ChevronRight,
   ArrowLeft, ArrowRight, Share2, Download, Users, Layers, GitBranch, Route, Package, Recycle,
   Cpu, Wrench, FileText, Droplet, Banknote, Info, Sparkles, Award, Navigation, Delete, Shuffle,
-  BarChart3, ListOrdered, User,
+  BarChart3, ListOrdered, User, Sun, Moon,
 } from 'lucide-react';
+import AmbientBackground from './components/AmbientBackground.jsx';
+import AuthScreen from './components/AuthScreen.jsx';
 import { Stack, Queue, LinkedList, Tree, Graph, mergeSort, quickSort, binarySearch, RecursiveUtils }
   from '../../backend/src/dataStructures/index.js';
 
@@ -149,7 +151,7 @@ function GraphSVG({ graph, highlight = [], highlightColor = '#15803D', dark = fa
           const anchor = n.id === 'j3' ? 'start' : 'middle';
           return (
             <g key={n.id}>
-              {(inPath || isHome) && <circle cx={cx} cy={cy} r={isHome ? 15 : 14} fill={isHome ? 'rgba(217,119,6,0.18)' : (dark ? 'rgba(201,169,97,0.22)' : 'rgba(21,128,61,0.18)')} />}
+              {(inPath || isHome) && <circle cx={cx} cy={cy} r={isHome ? 15 : 14} className="map-halo-pulse" fill={isHome ? 'rgba(217,119,6,0.22)' : (dark ? 'rgba(201,169,97,0.24)' : 'rgba(21,128,61,0.20)')} />}
               <circle cx={cx} cy={cy} r={isHome ? 9.5 : isDepo ? 8.5 : 6.5} fill={fill} stroke={stroke} strokeWidth="2.4" />
               <text x={lx} y={ly} fontSize="11" fontWeight="700" fill={nodeLabelFill} stroke={bg} strokeWidth="3.5" style={{ paintOrder: 'stroke' }} textAnchor={anchor}>{cleanLabel}</text>
             </g>
@@ -393,7 +395,7 @@ function LabPanel({ nestedTree, token }) {
 }
 
 /* ================= PANEL PENGEPUL ================= */
-function CollectorPanel({ token, user, goDetail }) {
+function CollectorPanel({ token, user, goDetail, isDark }) {
   const [queue, setQueue] = useState([]); const [trx, setTrx] = useState([]); const [detail, setDetail] = useState(null); const [priceList, setPriceList] = useState([]);
   const [prices, setPrices] = useState({}); const [minKg, setMinKg] = useState(5); const [hours, setHours] = useState('08.00–17.00');
   const [vw, setVw] = useState(''); const [msg, setMsg] = useState(''); const [err, setErr] = useState('');
@@ -463,10 +465,10 @@ function CollectorPanel({ token, user, goDetail }) {
       </div>
 
       <div className="grid" style={{ gridTemplateColumns: 'repeat(auto-fit,minmax(210px,1fr))', marginTop: 12 }}>
-        <div className="stat-card"><span className="ic" style={{ background: '#FEE2E2', color: '#B91C1C' }}><ListOrdered size={20} /></span><span className="small muted">Penawaran Baru</span><div className="stat-big">{queue.length} <span className="small muted">Antrean</span></div><span className={`badge ${queue.length ? 'b-bad' : 'b-ok'}`}>{queue.length ? 'Perlu Respons' : 'Semua Terproses'}</span></div>
+        <div className="stat-card"><span className="ic" style={{ background: 'var(--bad-bg)', color: 'var(--bad)' }}><ListOrdered size={20} /></span><span className="small muted">Penawaran Baru</span><div className="stat-big">{queue.length} <span className="small muted">Antrean</span></div><span className={`badge ${queue.length ? 'b-bad' : 'b-ok'}`}>{queue.length ? 'Perlu Respons' : 'Semua Terproses'}</span></div>
         <div className="stat-card"><span className="ic"><Truck size={20} /></span><span className="small muted">Jemputan Aktif</span><div className="stat-big">{active.length} <span className="small muted">Titik</span></div><span className="badge b-ok">{active.filter((t) => t.status === 'on_the_way').length} Armada Jalan</span></div>
-        <div className="stat-card"><span className="ic"><Scale size={20} /></span><span className="small muted">Total Terverifikasi</span><div className="stat-big" style={{ color: '#14532D' }}>{tonase.toFixed(1)} <span className="small">kg</span></div><span className="small muted">Dari {done.length} transaksi selesai</span></div>
-        <div className="stat-card"><span className="ic" style={{ background: '#FBF5E6', color: '#A88332' }}><Wallet size={20} /></span><span className="small muted">Kas Transaksi Depo</span><div className="stat-big">{rp(income)}</div><button className="btn secondary small pill" style={{ marginTop: 6 }} onClick={() => { setMsg('Kas transaksi naik otomatis dari transaksi yang selesai ditimbang.'); scrollTo('atur-harga'); }}>Kelola Harga</button></div>
+        <div className="stat-card"><span className="ic"><Scale size={20} /></span><span className="small muted">Total Terverifikasi</span><div className="stat-big" style={{ color: 'var(--ok)' }}>{tonase.toFixed(1)} <span className="small">kg</span></div><span className="small muted">Dari {done.length} transaksi selesai</span></div>
+        <div className="stat-card"><span className="ic" style={{ background: 'rgba(201,169,97,.16)', color: 'var(--gold-dark)' }}><Wallet size={20} /></span><span className="small muted">Kas Transaksi Depo</span><div className="stat-big">{rp(income)}</div><button className="btn secondary small pill" style={{ marginTop: 6 }} onClick={() => { setMsg('Kas transaksi naik otomatis dari transaksi yang selesai ditimbang.'); scrollTo('atur-harga'); }}>Kelola Harga</button></div>
       </div>
 
       <div className="wallet-quick">
@@ -488,7 +490,7 @@ function CollectorPanel({ token, user, goDetail }) {
             const d = byId[t.id]; const items = d?.detail?.items || [];
             const estVal = items.length ? items.reduce((s, x) => s + x.qty_kg_est * x.price_per_kg, 0) : 0;
             return (
-              <div key={t.id} className="card" style={i === 0 ? { border: '2px solid #15803D', marginBottom: 12 } : { marginBottom: 12, opacity: .82 }}>
+              <div key={t.id} className="card" style={i === 0 ? { border: '2px solid var(--primary-600)', marginBottom: 12 } : { marginBottom: 12, opacity: .82 }}>
                 <div className="row">
                   <span className="avatar-circle">{(d?.seller_name || 'W').split(' ').map((w) => w[0]).slice(0, 2).join('')}</span>
                   <span style={{ flex: 1 }}>
@@ -547,7 +549,7 @@ function CollectorPanel({ token, user, goDetail }) {
 
       <section className="card" id="peta-rute">
         <h3 className="row" style={{ marginTop: 0 }}><Route size={18} /> Peta Rute Multi-Titik (Graph)</h3>
-        <GraphSVG graph={graph} highlight={route} />
+        <GraphSVG graph={graph} highlight={route} dark={isDark} />
         <p className="small muted" style={{ marginBottom: 0 }}>Rute terpendek depo → rumah warga: <b>{route.join(' → ') || '—'}</b> (Dijkstra).</p>
       </section>
 
@@ -675,8 +677,8 @@ function AdminPanel({ token, nestedTree, reloadCategories }) {
 
         <div className="grid" style={{ gridTemplateColumns: 'repeat(auto-fit,minmax(210px,1fr))', marginTop: 14 }}>
           <div className="stat-card"><span className="ic"><Scale size={20} /></span><div className="small muted" style={{ fontWeight: 700 }}>VOLUME TERVERIFIKASI</div><div className="stat-big">{totalKg.toFixed(1)} <span className="small muted">kg</span></div><div className="bar-track" style={{ marginTop: 8 }}><div className="bar-fill" style={{ width: Math.min(100, Math.max(8, totalKg)) + '%' }} /></div></div>
-          <div className="stat-card"><span className="ic" style={{ background: '#FBF5E6', color: '#A88332' }}><CreditCard size={20} /></span><div className="small muted" style={{ fontWeight: 700 }}>GROSS GMV KLIRING</div><div className="stat-big">{rp(stats.gmv)}</div><p className="small muted" style={{ margin: '6px 0 0' }}>{stats.transaction_count} total transaksi</p></div>
-          <div className="stat-card"><span className="ic" style={{ background: '#FEF3C7', color: '#B45309' }}><Clock size={20} /></span><div className="small muted" style={{ fontWeight: 700 }}>ANTREAN PENCAIRAN</div><div className="stat-big">{queue.length} <span className="small muted">Permintaan</span></div><p className="small muted" style={{ margin: '6px 0 0' }}>Tertunda {rp(pendingNominal)}</p></div>
+          <div className="stat-card"><span className="ic" style={{ background: 'rgba(201,169,97,.16)', color: 'var(--gold-dark)' }}><CreditCard size={20} /></span><div className="small muted" style={{ fontWeight: 700 }}>GROSS GMV KLIRING</div><div className="stat-big">{rp(stats.gmv)}</div><p className="small muted" style={{ margin: '6px 0 0' }}>{stats.transaction_count} total transaksi</p></div>
+          <div className="stat-card"><span className="ic" style={{ background: 'var(--warn-bg)', color: 'var(--warn)' }}><Clock size={20} /></span><div className="small muted" style={{ fontWeight: 700 }}>ANTREAN PENCAIRAN</div><div className="stat-big">{queue.length} <span className="small muted">Permintaan</span></div><p className="small muted" style={{ margin: '6px 0 0' }}>Tertunda {rp(pendingNominal)}</p></div>
           <div className="stat-card"><span className="ic"><Store size={20} /></span><div className="small muted" style={{ fontWeight: 700 }}>MITRA DEPO</div><div className="stat-big">{stats.depots.length} <span className="small muted">Depo</span></div><p className="small muted" style={{ margin: '6px 0 0' }}>{stats.users.length} akun terdaftar</p></div>
         </div>
 
@@ -719,7 +721,7 @@ function AdminPanel({ token, nestedTree, reloadCategories }) {
                 <thead><tr><th>ID &amp; Waktu</th><th>Pengguna</th><th>Tujuan</th><th>Nominal</th><th>Risiko</th><th>Aksi</th></tr></thead>
                 <tbody>
                   {queue.map((m, i) => (
-                    <tr key={m.id} style={i === 0 ? { background: '#ECFDF3' } : {}}>
+                    <tr key={m.id} style={i === 0 ? { background: 'var(--row-hi-bg)' } : {}}>
                       <td><b>{i === 0 ? 'FRONT · ' : ''}#{m.id}</b><br /><span className="small muted">{m.created_at}</span></td>
                       <td><b>{m.user_name}</b><br /><span className="small muted">Nasabah SampahPay</span></td>
                       <td><span className="badge b-primary">{m.bank_channel}</span></td>
@@ -857,6 +859,14 @@ function AddressSheet({ open, onClose, addresses, nodes, selectedId, onSelect, o
 
 /* ================= APLIKASI UTAMA ================= */
 export default function App() {
+  const [theme, setTheme] = useState(() => localStorage.getItem('sk_theme') || 'light');
+  useEffect(() => {
+    document.documentElement.dataset.theme = theme;
+    localStorage.setItem('sk_theme', theme);
+  }, [theme]);
+  const toggleTheme = () => setTheme((t) => (t === 'dark' ? 'light' : 'dark'));
+  const isDark = theme === 'dark';
+
   const [token, setToken] = useState(() => sessionStorage.getItem('sk_token') || '');
   const [user, setUser] = useState(() => { try { return JSON.parse(sessionStorage.getItem('sk_user') || 'null'); } catch { return null; } });
   useEffect(() => { localStorage.removeItem('sk_token'); localStorage.removeItem('sk_user'); }, []);
@@ -1030,100 +1040,33 @@ export default function App() {
   if (!user || !token) {
     return (
       <MotionConfig reducedMotion="user">
-        <div className="auth-page">
-          <div className="border-shell">
-            <div className={`auth-card ${authMode === 'register' ? 'active' : ''}`} role="group" aria-label="Autentikasi akun SampahKu">
-              <div className="curved-shape" aria-hidden="true" />
-              <div className="curved-shape2" aria-hidden="true" />
-
-              <section className="form-box login" aria-label="Masuk" aria-hidden={authMode === 'register'}>
-                {authMode === 'forgot' ? <>
-                  <div className="auth-brand"><BrandLogo size={34} /><span>Sampah<b>Ku</b></span></div>
-                  <h1 className="form-title">Lupa Sandi</h1>
-                  <p className="form-subtitle">{forgotStep === 1 ? 'Masukkan email akunmu — kami buatkan kode reset 6 digit.' : 'Masukkan kode reset dan sandi barumu.'}</p>
-                  {resetInfo && <div className="okmsg" style={{ margin: '10px 0 0' }}><CheckCircle2 size={16} />{resetInfo}</div>}
-                  <form onSubmit={async (e) => {
-                    e.preventDefault();
-                    try {
-                      if (forgotStep === 1) { const r = await api('/api/auth/forgot-password', { method: 'POST', body: { email: forgotEmail } }); setErr(`Kode reset Anda: ${r.demo_code} — masukkan di bawah ini (berlaku 15 menit)`); setResetInfo('Kode berhasil dibuat — periksa notifikasi di bagian atas layar.'); setForgotStep(2); }
-                      else { const r = await api('/api/auth/reset-password', { method: 'POST', body: { email: forgotEmail, reset_code: resetCode, new_password: newPassword } }); setErr(''); setAuthMode('login'); setForgotStep(1); setResetInfo(r.message); }
-                    } catch (err) { setErr(err.message); }
-                  }}>
-                    <div className="input-box"><input type="text" id="forgotEmail" placeholder=" " autoComplete="email" required disabled={forgotStep === 2} value={forgotEmail} onChange={(e) => setForgotEmail(e.target.value)} /><label htmlFor="forgotEmail">Email akun</label></div>
-                    {forgotStep === 2 && <>
-                      <div className="input-box"><input type="text" id="resetCode" placeholder=" " required inputMode="numeric" maxLength={6} value={resetCode} onChange={(e) => setResetCode(e.target.value)} /><label htmlFor="resetCode">Kode reset 6 digit</label></div>
-                      <div className="input-box">
-                        <input type={showPw ? 'text' : 'password'} id="newPassword" placeholder=" " autoComplete="new-password" required value={newPassword} onChange={(e) => setNewPassword(e.target.value)} />
-                        <label htmlFor="newPassword">Sandi baru (min. 6 karakter)</label>
-                        <button className="password-toggle" type="button" aria-label={showPw ? 'Sembunyikan sandi' : 'Tampilkan sandi'} onClick={() => setShowPw(!showPw)}>{showPw ? <EyeOff size={17} /> : <Eye size={17} />}</button>
-                      </div>
-                    </>}
-                    <button type="submit" className="btn-submit">{forgotStep === 1 ? 'Kirim Kode Reset' : 'Reset Sandi'}</button>
-                    <p className="switch-row"><button type="button" className="switch-btn" onClick={() => { setAuthMode('login'); setForgotStep(1); setResetInfo(''); setErr(''); }}>← Kembali Masuk</button></p>
-                  </form>
-                </> : <>
-                  <div className="auth-brand"><BrandLogo size={34} /><span>Sampah<b>Ku</b></span></div>
-                  <h1 className="form-title">Masuk</h1>
-                  <p className="form-subtitle">Selamat datang kembali. Silakan masuk ke akun Anda.</p>
-                  {resetInfo && <div className="okmsg" style={{ margin: '10px 0 0' }}><CheckCircle2 size={16} />{resetInfo}</div>}
-                  <form onSubmit={async (e) => { e.preventDefault(); try { await doLogin(authForm.email, authForm.password); } catch (err) { setErr(err.message); } }}>
-                    <div className="input-box"><input type="text" id="loginEmail" placeholder=" " autoComplete="username" required value={authForm.email} onChange={(e) => setAuthForm({ ...authForm, email: e.target.value })} /><label htmlFor="loginEmail">Email / Nomor Ponsel</label></div>
-                    <div className="input-box">
-                      <input type={showPw ? 'text' : 'password'} id="loginPassword" placeholder=" " autoComplete="current-password" required value={authForm.password} onChange={(e) => setAuthForm({ ...authForm, password: e.target.value })} />
-                      <label htmlFor="loginPassword">Kata Sandi / PIN</label>
-                      <button className="password-toggle" type="button" aria-label={showPw ? 'Sembunyikan sandi' : 'Tampilkan sandi'} onClick={() => setShowPw(!showPw)}>{showPw ? <EyeOff size={17} /> : <Eye size={17} />}</button>
-                    </div>
-                    <div className="form-options">
-                      <label className="remember"><input type="checkbox" checked={remember} onChange={(e) => setRemember(e.target.checked)} /> <span>Ingat saya</span></label>
-                      <button type="button" className="text-link" onClick={() => { setAuthMode('forgot'); setForgotStep(1); setForgotEmail(authForm.email || ''); setResetInfo(''); setErr(''); }}>Lupa sandi?</button>
-                    </div>
-                    <button type="submit" className="btn-submit">Masuk</button>
-                    <p className="switch-row">Belum punya akun? <button type="button" className="switch-btn" onClick={() => { setAuthMode('register'); setErr(''); }}>Daftar</button></p>
-                    <p className="demo-row">Masuk cepat demo:
-                      <button type="button" onClick={async () => { try { await doLogin('warga@demo.id', 'demo1234'); } catch (err) { setErr(err.message); } }}>Warga</button>·
-                      <button type="button" onClick={async () => { try { await doLogin('collector1@demo.id', 'demo1234'); } catch (err) { setErr(err.message); } }}>Pengepul</button>·
-                      <button type="button" onClick={async () => { try { await doLogin('admin@demo.id', 'demo1234'); } catch (err) { setErr(err.message); } }}>Admin</button>
-                    </p>
-                  </form>
-                </>}
-              </section>
-
-              <section className="form-box register" aria-label="Buat akun baru" aria-hidden={authMode !== 'register'}>
-                <div className="auth-brand"><BrandLogo size={34} /><span>Sampah<b>Ku</b></span></div>
-                <h1 className="form-title">Daftar</h1>
-                <p className="form-subtitle">Buat akun warga baru hanya dalam beberapa langkah.</p>
-                <form onSubmit={async (e) => { e.preventDefault(); try { saveAuth(await api('/api/auth/register', { method: 'POST', body: authForm })); } catch (err) { setErr(err.message); } }}>
-                  <div className="input-box"><input type="text" id="regName" placeholder=" " autoComplete="name" required value={authForm.name} onChange={(e) => setAuthForm({ ...authForm, name: e.target.value })} /><label htmlFor="regName">Nama Lengkap</label></div>
-                  <div className="input-box"><input type="email" id="regEmail" placeholder=" " autoComplete="email" required value={authForm.email} onChange={(e) => setAuthForm({ ...authForm, email: e.target.value })} /><label htmlFor="regEmail">Email</label></div>
-                  <div className="input-box"><input type="text" id="regPhone" placeholder=" " autoComplete="tel" value={authForm.phone} onChange={(e) => setAuthForm({ ...authForm, phone: e.target.value })} /><label htmlFor="regPhone">Nomor WhatsApp / Ponsel</label></div>
-                  <div className="input-box">
-                    <input type={showPw ? 'text' : 'password'} id="regPassword" placeholder=" " autoComplete="new-password" required value={authForm.password} onChange={(e) => setAuthForm({ ...authForm, password: e.target.value })} />
-                    <label htmlFor="regPassword">Kata Sandi</label>
-                    <button className="password-toggle" type="button" aria-label={showPw ? 'Sembunyikan sandi' : 'Tampilkan sandi'} onClick={() => setShowPw(!showPw)}>{showPw ? <EyeOff size={17} /> : <Eye size={17} />}</button>
-                  </div>
-                  <div className="input-box"><input type="text" id="regPin" placeholder=" " inputMode="numeric" maxLength={6} value={authForm.pin} onChange={(e) => setAuthForm({ ...authForm, pin: e.target.value })} /><label htmlFor="regPin">PIN SampahPay (6 digit)</label></div>
-                  <button type="submit" className="btn-submit">Buat Akun</button>
-                  <p className="switch-row">Sudah punya akun? <button type="button" className="switch-btn" onClick={() => { setAuthMode('login'); setErr(''); }}>Masuk</button></p>
-                </form>
-              </section>
-
-              <aside className="info-content login" aria-hidden={authMode === 'register'}>
-                <h2 className="gold-heading">Selamat Datang<br /><em>Kembali!</em></h2>
-                <p className="info-copy">Masuk untuk melanjutkan setoran sampah terverifikasi dan saldo SampahPay-mu.</p>
-                <div className="ornament" aria-hidden="true"><span /><i /><span /></div>
-              </aside>
-              <aside className="info-content register" aria-hidden={authMode !== 'register'}>
-                <h2 className="gold-heading">Halo,<br /><em>Warga Baru!</em></h2>
-                <p className="info-copy">Setor rongsokan lebih mudah, transparan, dan langsung cair ke dompetmu.</p>
-                <div className="ornament" aria-hidden="true"><span /><i /><span /></div>
-              </aside>
-            </div>
-          </div>
-          <p className="page-note">SampahKu — Ubah Sampah Jadi Berkah &amp; Saldo</p>
-          <AnimatePresence>
-            {err && <motion.div className="auth-toast" role="alert" onClick={() => setErr('')} initial={{ opacity: 0, y: -12 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -12 }}>{err}</motion.div>}
-          </AnimatePresence>
-        </div>
+        <AmbientBackground />
+        <AuthScreen
+          authMode={authMode} setAuthMode={setAuthMode}
+          authForm={authForm} setAuthForm={setAuthForm}
+          showPw={showPw} setShowPw={setShowPw}
+          remember={remember} setRemember={setRemember}
+          forgotStep={forgotStep} setForgotStep={setForgotStep}
+          forgotEmail={forgotEmail} setForgotEmail={setForgotEmail}
+          resetCode={resetCode} setResetCode={setResetCode}
+          newPassword={newPassword} setNewPassword={setNewPassword}
+          resetInfo={resetInfo} setResetInfo={setResetInfo}
+          err={err} setErr={setErr}
+          doLogin={doLogin}
+          onRegister={async () => { saveAuth(await api('/api/auth/register', { method: 'POST', body: authForm })); }}
+          onForgot={async () => {
+            const r = await api('/api/auth/forgot-password', { method: 'POST', body: { email: forgotEmail } });
+            setErr(`Kode reset Anda: ${r.demo_code} — masukkan di bawah ini (berlaku 15 menit)`);
+            setResetInfo('Kode berhasil dibuat — periksa notifikasi di bagian atas layar.');
+            setForgotStep(2);
+          }}
+          onReset={async () => {
+            const r = await api('/api/auth/reset-password', { method: 'POST', body: { email: forgotEmail, reset_code: resetCode, new_password: newPassword } });
+            setErr(''); setAuthMode('login'); setForgotStep(1); setResetInfo(r.message);
+          }}
+          theme={theme}
+          toggleTheme={toggleTheme}
+        />
       </MotionConfig>
     );
   }
@@ -1136,7 +1079,8 @@ export default function App() {
 
   return (
     <MotionConfig reducedMotion="user">
-      <div>
+      <AmbientBackground />
+      <div className="app-root">
         <header className="topbar">
           <div className="logo" style={{ cursor: 'pointer' }} onClick={() => setView(user.role === 'collector' ? 'collector' : user.role === 'admin' ? 'admin' : 'beranda')}>
             <BrandLogo size={38} />
@@ -1145,23 +1089,41 @@ export default function App() {
               const ph = parseHours(collectors.find((c) => c.id === user.id)?.operational_hours);
               const open = isOpenNow(collectors.find((c) => c.id === user.id)?.operational_hours, nowTick);
               return open
-                ? <span className="badge b-ok">● Buka · s.d. {ph?.end} WIB</span>
+                ? <span className="badge b-ok"><i className="live-dot" /> Buka · s.d. {ph?.end} WIB</span>
                 : <span className="badge b-gray">● Tutup · Buka {ph?.start} WIB</span>;
             })()}
           </div>
           <nav className="row hide-mobile">
-            {navItems.map(([k, label, Icon]) => (
-              <button key={k} className={`navbtn ${view === k || (k === 'beranda' && view === 'detail') || (k === 'transaksi' && view === 'trxDetail') ? 'active' : ''}`} onClick={() => setView(k)}>
-                <Icon size={16} />{label}
-              </button>
-            ))}
+            {navItems.map(([k, label, Icon]) => {
+              const isActive = view === k || (k === 'beranda' && view === 'detail') || (k === 'transaksi' && view === 'trxDetail');
+              return (
+                <button key={k} className={`navbtn ${isActive ? 'active' : ''}`} onClick={() => setView(k)}>
+                  {isActive && <motion.span layoutId="topNavPill" className="nav-pill-bg" transition={{ type: 'spring', stiffness: 360, damping: 30 }} />}
+                  <span><Icon size={16} />{label}</span>
+                </button>
+              );
+            })}
           </nav>
           <span style={{ flex: 1 }} />
           {user.role === 'warga' && (
-            <button className="wallet-chip" onClick={() => setView('dompet')} title="Buka Dompet SampahPay">
+            <motion.button whileHover={{ scale: 1.03 }} whileTap={{ scale: 0.96 }} className="wallet-chip" onClick={() => setView('dompet')} title="Buka Dompet SampahPay">
               <Wallet size={15} /> {rp(wallet?.balance ?? user.wallet_balance)}
-            </button>
+            </motion.button>
           )}
+          <motion.button
+            whileHover={{ scale: 1.06 }}
+            whileTap={{ scale: 0.93 }}
+            className="icon-btn"
+            aria-label={isDark ? 'Ganti ke tema terang' : 'Ganti ke tema gelap'}
+            title={isDark ? 'Tema Terang' : 'Tema Gelap'}
+            onClick={toggleTheme}
+          >
+            <AnimatePresence mode="wait" initial={false}>
+              <motion.span key={theme} initial={{ rotate: -70, opacity: 0, scale: 0.6 }} animate={{ rotate: 0, opacity: 1, scale: 1 }} exit={{ rotate: 70, opacity: 0, scale: 0.6 }} transition={{ duration: 0.2 }} style={{ display: 'flex' }}>
+                {isDark ? <Sun size={18} /> : <Moon size={18} />}
+              </motion.span>
+            </AnimatePresence>
+          </motion.button>
           <button className="icon-btn hide-mobile" aria-label="Notifikasi" onClick={() => setOk('Semua notifikasi terbaru tampil di halaman Transaksi & Dompet.')} title="Notifikasi"><Bell size={18} /><span className="dot" /></button>
           <span className="avatar-circle" title={`${user.name} (${user.role})`}>{user.name.split(' ').map((w) => w[0]).slice(0, 2).join('').toUpperCase()}</span>
           <button className="btn ghost-green small hide-mobile" onClick={logout}><LogOut size={15} /> Keluar</button>
@@ -1171,9 +1133,9 @@ export default function App() {
           {err && <div className="err" onClick={() => setErr('')}><AlertTriangle size={17} /><span>{err}</span></div>}
           {ok && <div className="okmsg" onClick={() => setOk('')}><CheckCircle2 size={17} /><span>{ok}</span></div>}
 
-          <motion.div key={view} initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.24, ease: [0.22, 1, 0.36, 1] }}>
+          <motion.div key={view} initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.26, ease: [0.22, 1, 0.36, 1] }}>
             {view === 'lab' && user.role === 'admin' && <LabPanel nestedTree={nestedTree} token={token} />}
-            {view === 'collector' && user.role === 'collector' && <CollectorPanel token={token} user={user} goDetail={openTrx} />}
+            {view === 'collector' && user.role === 'collector' && <CollectorPanel token={token} user={user} goDetail={openTrx} isDark={isDark} />}
             {view === 'admin' && user.role === 'admin' && <AdminPanel token={token} nestedTree={nestedTree} reloadCategories={reloadCategories} />}
 
             {view === 'beranda' && user.role === 'warga' && <>
@@ -1218,10 +1180,10 @@ export default function App() {
               <section className="card offer-card" style={{ marginBottom: 16 }}>
                 <div className="offer-banner plain">
                   <span className="row" style={{ gap: 7 }}><Route size={16} /> Peta Pengepul &amp; Rute Terpendek</span>
-                  <span className="badge b-ok">Dijkstra Aktif</span>
+                  <span className="badge b-ok"><i className="live-dot" /> Dijkstra Aktif</span>
                 </div>
                 <div className="offer-body">
-                  <GraphSVG graph={graph} highlight={nearestPath} />
+                  <GraphSVG graph={graph} highlight={nearestPath} dark={isDark} />
                   <p className="small muted" style={{ margin: '10px 0 0' }}>Jalur terpendek dari Rumah Anda ke <b>{nearestDepo?.depo_name || 'depo terdekat'}</b>: <b>{nearestPath.join(' → ') || '—'}</b></p>
                 </div>
               </section>
@@ -1258,7 +1220,7 @@ export default function App() {
                               {(() => {
                                 const ph = parseHours(c.operational_hours);
                                 return isOpenNow(c.operational_hours, nowTick)
-                                  ? <span className="badge b-ok">● Buka s.d. {ph?.end}</span>
+                                  ? <span className="badge b-ok"><i className="live-dot" /> Buka s.d. {ph?.end}</span>
                                   : <span className="badge b-gray">● Tutup</span>;
                               })()}
                             </div>
@@ -1326,7 +1288,7 @@ export default function App() {
                   <div className="row" style={{ justifyContent: 'space-between' }}><h3 style={{ margin: 0 }}>Katalog Harga Beli</h3><span className="badge b-gold">Update hari ini</span></div>
                   <p className="small muted" style={{ margin: '4px 0 8px' }}>Atur perkiraan berat tiap komoditas dengan stepper − / +, lalu tambahkan ke keranjang.</p>
                   {selectedCollector.prices.map((p, i) => (
-                    <div key={p.commodity_id} className="price-row" style={i === 0 ? { borderLeft: '3.5px solid #15803D', paddingLeft: 12, borderRadius: 8, background: '#F6FCF8' } : {}}>
+                    <div key={p.commodity_id} className={i === 0 ? 'price-row row-highlight' : 'price-row'}>
                       <span className="icon-tile green"><CategoryIcon name={p.name} size={20} /></span>
                       <span style={{ flex: 1 }}><b>{p.name}</b> {i === 0 && <span className="badge b-gold">Populer</span>}<br /><span className="muted small">Kering &amp; bersih dari kontaminasi</span></span>
                       <span style={{ textAlign: 'right' }}><span className="amount" style={{ fontSize: 20 }}>{rp(p.price_per_kg)}</span><span className="small muted"> /kg</span></span>
@@ -1339,7 +1301,7 @@ export default function App() {
 
                 <div className="card">
                   <h3 style={{ marginTop: 0 }}>Lokasi Depo <span className="small muted">· {selectedCollector.distance_km != null ? selectedCollector.distance_km.toFixed(1) + ' km (Dijkstra)' : '—'}</span></h3>
-                  <GraphSVG graph={graph} highlight={selectedCollector.node_id && graph ? (() => { const g = new Graph(); graph.nodes.forEach((n) => g.addNode(n.id, n.label)); graph.edges.forEach((e) => g.addEdge(e.from, e.to, e.weight)); return g.shortestPath('home', selectedCollector.node_id).path; })() : []} />
+                  <GraphSVG graph={graph} dark={isDark} highlight={selectedCollector.node_id && graph ? (() => { const g = new Graph(); graph.nodes.forEach((n) => g.addNode(n.id, n.label)); graph.edges.forEach((e) => g.addEdge(e.from, e.to, e.weight)); return g.shortestPath('home', selectedCollector.node_id).path; })() : []} />
                   <p className="small" style={{ margin: '10px 0' }}><b>Alamat Depo</b><br />Jl. Dharmawangsa No. 45, Kec. Gubeng, Kota Surabaya, Jawa Timur (alamat demo)</p>
                   <a className="btn secondary pill small" style={{ width: '100%' }} href={`https://maps.google.com/?q=${encodeURIComponent(selectedCollector.depo_name + ' Surabaya')}`} target="_blank" rel="noreferrer"><Navigation size={15} /> Buka Petunjuk Arah</a>
                 </div>
@@ -1498,7 +1460,7 @@ export default function App() {
                 </div>
 
                 <div className="card span2" style={{ padding: 14 }}>
-                  <GraphSVG graph={graph} highlight={(() => { const colNode = collectors.find((c) => c.id === selectedTrx.collector_id)?.node_id; if (!colNode || !graph) return []; const g = new Graph(); graph.nodes.forEach((n) => g.addNode(n.id, n.label)); graph.edges.forEach((e) => g.addEdge(e.from, e.to, e.weight)); return g.shortestPath(colNode, 'home').path; })()} />
+                  <GraphSVG graph={graph} dark={isDark} highlight={(() => { const colNode = collectors.find((c) => c.id === selectedTrx.collector_id)?.node_id; if (!colNode || !graph) return []; const g = new Graph(); graph.nodes.forEach((n) => g.addNode(n.id, n.label)); graph.edges.forEach((e) => g.addEdge(e.from, e.to, e.weight)); return g.shortestPath(colNode, 'home').path; })()} />
                   <div className="row" style={{ justifyContent: 'space-between', padding: '8px 4px 0' }}><span className="small muted">Rute terpendek depo → rumah Anda (Dijkstra)</span><span className="badge b-primary">{selectedTrx.pickup_type === 'jemput' ? 'Jemput ke Rumah' : 'Antar Sendiri'}</span></div>
                 </div>
 
@@ -1535,7 +1497,7 @@ export default function App() {
                       <b className="row" style={{ gap: 6 }}><ReceiptText size={16} /> Struk / Bukti Timbang Digital</b>
                       <div className="price-row"><span>Estimasi awal</span><span>{selectedTrx.estimated_weight} kg · ±{rp(Math.round(trxEstTotal))}</span></div>
                       <div className="price-row"><span>Berat <b>terverifikasi</b></span><b>{selectedTrx.verified_weight} kg</b></div>
-                      <div className="price-row"><span>Total dibayar ({selectedTrx.payment_method})</span><b style={{ color: '#14532D', fontSize: 19 }}>{rp(selectedTrx.total_amount_rp)}</b></div>
+                      <div className="price-row"><span>Total dibayar ({selectedTrx.payment_method})</span><b style={{ color: 'var(--ok)', fontSize: 19 }}>{rp(selectedTrx.total_amount_rp)}</b></div>
                       <p className="small muted" style={{ marginBottom: 0 }}>Pembayaran selalu dihitung dari hasil timbangan aktual di lokasi tanpa potongan.</p>
                     </div>
                   )}
@@ -1551,7 +1513,7 @@ export default function App() {
                 <div className="card span2" id="chat-koordinasi">
                   <div className="row">
                     <span className="avatar-circle">{((user.role === 'collector' ? selectedTrx.seller_name : selectedTrx.collector_name) || '?').split(' ').map((w) => w[0]).slice(0, 2).join('')}</span>
-                    <span style={{ flex: 1 }}><b>{user.role === 'collector' ? selectedTrx.seller_name : selectedTrx.collector_name}</b><br /><span className="small" style={{ color: '#15803D', fontWeight: 700 }}>● Online</span> <span className="small muted">· Chat Koordinasi (LinkedList)</span></span>
+                    <span style={{ flex: 1 }}><b>{user.role === 'collector' ? selectedTrx.seller_name : selectedTrx.collector_name}</b><br /><span className="small" style={{ color: 'var(--ok)', fontWeight: 700 }}><i className="live-dot" /> Online</span> <span className="small muted">· Chat Koordinasi (LinkedList)</span></span>
                     <a className="icon-btn" href="tel:+6281200000010" aria-label="Telepon" style={{ textDecoration: 'none' }}><Phone size={17} /></a>
                     <button className="icon-btn" aria-label="Info transaksi" onClick={() => setOk(`#${selectedTrx.id} · ${selectedTrx.estimated_weight} kg · ${statusLabel(selectedTrx.status)}`)}><Info size={17} /></button>
                   </div>
@@ -1725,7 +1687,7 @@ export default function App() {
                   {(wallet?.mutations || []).filter((m) => { const d = (m.created_at || '').slice(0, 10); return (!mutFilter.from || d >= mutFilter.from) && (!mutFilter.to || d <= mutFilter.to); }).map((m) => (
                     <div key={m.id} className="price-row">
                       <span><b>{m.type === 'credit' ? 'Dana Masuk' : 'Penarikan'}</b> {m.trx_id ? '· ' + m.trx_id : ''}<br /><span className="muted small">{m.created_at?.slice(0, 16).replace('T', ' ')} · {m.status}{m.bank_channel ? ' · ' + m.bank_channel : ''}</span></span>
-                      <b style={{ color: m.type === 'credit' ? '#15803D' : '#BA1A1A' }}>{m.type === 'credit' ? '+' : '−'}{rp(m.nominal)}</b>
+                      <b style={{ color: m.type === 'credit' ? 'var(--ok)' : 'var(--bad)' }}>{m.type === 'credit' ? '+' : '−'}{rp(m.nominal)}</b>
                     </div>
                   ))}
                   {(wallet?.mutations || []).length === 0 && <p className="empty">Belum ada mutasi saldo.</p>}
@@ -1747,13 +1709,14 @@ export default function App() {
 
                 <div className="card span2" id="menu-pengaturan">
                   <h3 style={{ marginTop: 0 }}>Pengaturan &amp; Preferensi</h3>
+                  <button className="menu-row" onClick={toggleTheme}><span className="ic">{isDark ? <Sun size={18} /> : <Moon size={18} />}</span><span><b>Tampilan Tema</b> <span className="badge b-gold">{isDark ? 'Mode Gelap' : 'Mode Terang'}</span><br /><span className="small muted">Ketuk untuk beralih antara tema terang elegan &amp; gelap emerald premium</span></span><ChevronRight className="chev" size={18} /></button>
                   <button className="menu-row" onClick={() => document.getElementById('daftar-alamat')?.scrollIntoView({ behavior: 'smooth' })}><span className="ic"><MapPin size={18} /></span><span><b>Daftar Alamat Jemputan</b><br /><span className="small muted">Kelola alamat rumah &amp; kantor</span></span><ChevronRight className="chev" size={18} /></button>
                   <button className="menu-row" onClick={() => { setPinStep(3); setPinOrder(shuffleDigits()); document.getElementById('tarik-saldo')?.scrollIntoView({ behavior: 'smooth' }); }}><span className="ic"><Lock size={18} /></span><span><b>Keamanan &amp; PIN SampahPay</b> <span className="badge b-ok">Aktif</span><br /><span className="small muted">PIN 6 digit dengan keypad acak</span></span><ChevronRight className="chev" size={18} /></button>
                   <button className="menu-row" onClick={() => setOk('Notifikasi deposit aktif untuk demo ini.')}><span className="ic"><Bell size={18} /></span><span><b>Notifikasi Transaksi</b><br /><span className="small muted">Status jemputan &amp; nota timbang digital</span></span><ChevronRight className="chev" size={18} /></button>
                   <button className="menu-row" onClick={() => setOk('Bantuan & CS SampahKu demo: 08.00–20.00 WIB.')}><span className="ic"><Headphones size={18} /></span><span><b>Bantuan &amp; Dukungan</b><br /><span className="small muted">Layanan aktif 08.00 – 20.00 WIB</span></span><ChevronRight className="chev" size={18} /></button>
                 </div>
 
-                <button className="btn pill span2" style={{ width: '100%', background: '#FEF2F2', color: '#B91C1C', border: '1px solid #FECACA', boxShadow: 'none' }} onClick={logout}><LogOut size={16} /> Keluar dari Akun</button>
+                <button className="btn pill span2" style={{ width: '100%', background: 'var(--bad-bg)', color: 'var(--bad)', border: '1px solid var(--bad-border)', boxShadow: 'none' }} onClick={logout}><LogOut size={16} /> Keluar dari Akun</button>
                 <p className="small muted span2" style={{ textAlign: 'center', margin: 0 }}>SampahKu — Proyek Akhir Struktur Data · Data demo, bukan layanan perbankan sungguhan</p>
               </div>
             )}
