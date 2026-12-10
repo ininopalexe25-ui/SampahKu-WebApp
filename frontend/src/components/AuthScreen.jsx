@@ -85,7 +85,21 @@ export default function AuthScreen({
   const isRegister = authMode === 'register';
 
   return (
-    <div className={`auth-full ${isRegister ? 'mode-register' : 'mode-login'}`} role="group" aria-label="Autentikasi akun SampahKu">
+    <div className="auth-stage" role="group" aria-label="Autentikasi akun SampahKu">
+      {/* Salju halus di latar luar panggung login */}
+      {!reducedMotion && (
+        <div className="auth-snow-outer" aria-hidden="true">
+          <Snowfall
+            snowflakeCount={32}
+            color={theme === 'dark' ? 'rgba(230, 201, 122, 0.34)' : 'rgba(184, 142, 56, 0.30)'}
+            radius={[0.7, 2.2]}
+            speed={[0.3, 0.95]}
+            wind={[-0.25, 0.45]}
+            style={{ position: 'fixed', inset: 0, width: '100vw', height: '100vh', pointerEvents: 'none' }}
+          />
+        </div>
+      )}
+
       {/* Tombol ganti tema melayang rapi di sudut kanan atas */}
       <motion.button
         type="button"
@@ -109,44 +123,44 @@ export default function AuthScreen({
         </AnimatePresence>
       </motion.button>
 
-      {/* ===== PANEL 1: FULL-HEIGHT EMERALD WINTER SHOWCASE (50vw × 100vh, meluncur mulus kiri ↔ kanan) ===== */}
-      <motion.aside
-        layout
-        transition={panelGlide}
-        className="auth-full-showcase"
-        style={{ order: isRegister ? 2 : 1 }}
-        onMouseMove={onShowcaseMove}
-        onMouseLeave={onShowcaseLeave}
-      >
-        <motion.div className="auth-showcase-aurora" style={{ x: orbMoveX, y: orbMoveY }} aria-hidden="true" />
-        <div className="auth-showcase-rings" aria-hidden="true" />
+      <div className={`auth-shell ${isRegister ? 'mode-register' : 'mode-login'}`}>
+        {/* ===== PANEL 1: EMERALD WINTER SHOWCASE (meluncur mulus kiri ↔ kanan di dalam kartu) ===== */}
+        <motion.aside
+          layout
+          transition={panelGlide}
+          className="auth-showcase"
+          style={{ order: isRegister ? 2 : 1 }}
+          onMouseMove={onShowcaseMove}
+          onMouseLeave={onShowcaseLeave}
+        >
+          <motion.div className="auth-showcase-aurora" style={{ x: orbMoveX, y: orbMoveY }} aria-hidden="true" />
+          <div className="auth-showcase-rings" aria-hidden="true" />
 
-        {/* Dual-depth Winter Snowfall (lapisan dekat tajam + lapisan jauh lembut) */}
-        {!reducedMotion && (
-          <div className="auth-snow-inner" aria-hidden="true">
-            <Snowfall
-              snowflakeCount={44}
-              color="rgba(255, 255, 255, 0.52)"
-              radius={[0.7, 2.2]}
-              speed={[0.35, 1.1]}
-              wind={[-0.25, 0.45]}
-              style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', pointerEvents: 'none' }}
-            />
-            <Snowfall
-              snowflakeCount={24}
-              color="rgba(245, 232, 195, 0.46)"
-              radius={[1.8, 3.6]}
-              speed={[0.6, 1.55]}
-              wind={[-0.4, 0.7]}
-              style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', pointerEvents: 'none' }}
-            />
-          </div>
-        )}
+          {/* Dual-depth Winter Snowfall */}
+          {!reducedMotion && (
+            <div className="auth-snow-inner" aria-hidden="true">
+              <Snowfall
+                snowflakeCount={40}
+                color="rgba(255, 255, 255, 0.52)"
+                radius={[0.7, 2.1]}
+                speed={[0.35, 1.1]}
+                wind={[-0.25, 0.45]}
+                style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', pointerEvents: 'none' }}
+              />
+              <Snowfall
+                snowflakeCount={20}
+                color="rgba(245, 232, 195, 0.46)"
+                radius={[1.7, 3.4]}
+                speed={[0.55, 1.45]}
+                wind={[-0.4, 0.65]}
+                style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', pointerEvents: 'none' }}
+              />
+            </div>
+          )}
 
-        <div className="auth-full-showcase-wrap">
           <div className="auth-showcase-top">
             <div className="auth-showcase-logo">
-              <BrandLogo size={42} />
+              <BrandLogo size={40} />
               <span>Sampah<b>Ku</b></span>
             </div>
             <span className="auth-winter-pill"><Snowflake size={12} /> Surabaya · 4 Depo Aktif</span>
@@ -161,7 +175,7 @@ export default function AuthScreen({
                   </motion.h2>
                 </div>
                 <div className="mask-line">
-                  <motion.h2 className="auth-hero-title" variants={headlineReveal} custom={1} style={{ marginTop: -6 }}>
+                  <motion.h2 className="auth-hero-title" variants={headlineReveal} custom={1} style={{ marginTop: -4 }}>
                     Jadi <em>Saldo Nyata.</em>
                   </motion.h2>
                 </div>
@@ -195,7 +209,7 @@ export default function AuthScreen({
                   </motion.h2>
                 </div>
                 <div className="mask-line">
-                  <motion.h2 className="auth-hero-title" variants={headlineReveal} custom={1} style={{ marginTop: -6 }}>
+                  <motion.h2 className="auth-hero-title" variants={headlineReveal} custom={1} style={{ marginTop: -4 }}>
                     <em>Kembali!</em>
                   </motion.h2>
                 </div>
@@ -229,31 +243,16 @@ export default function AuthScreen({
             <span><Truck size={14} /> Jemput Gratis</span>
             <span><Leaf size={14} /> SDG 11 &amp; 12</span>
           </div>
-        </div>
-      </motion.aside>
+        </motion.aside>
 
-      {/* ===== PANEL 2: FULL-HEIGHT FORM CANVAS (50vw × 100vh, meluncur berlawanan tanpa ruang kopong) ===== */}
-      <motion.section
-        layout
-        transition={panelGlide}
-        className="auth-full-form"
-        style={{ order: isRegister ? 1 : 2 }}
-      >
-        {/* Lapisan salju tipis sangat halus di atas sisi form juga agar menyatu */}
-        {!reducedMotion && (
-          <div className="auth-snow-subtle" aria-hidden="true">
-            <Snowfall
-              snowflakeCount={20}
-              color={theme === 'dark' ? 'rgba(230, 201, 122, 0.26)' : 'rgba(184, 142, 56, 0.24)'}
-              radius={[0.7, 2.0]}
-              speed={[0.28, 0.85]}
-              wind={[-0.2, 0.4]}
-              style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', pointerEvents: 'none' }}
-            />
-          </div>
-        )}
-
-        <div className="auth-form-card">
+        {/* ===== PANEL 2: FORM MASUK / DAFTAR (bergeser berlawanan dengan spring halus) ===== */}
+        <motion.section
+          layout
+          transition={panelGlide}
+          className="auth-form-pane"
+          style={{ order: isRegister ? 1 : 2 }}
+        >
+          <div className="auth-form-inner">
           <div className="auth-mobile-brand">
             <BrandLogo size={34} />
             <span>Sampah<b>Ku</b></span>
@@ -441,9 +440,11 @@ export default function AuthScreen({
             )}
           </AnimatePresence>
 
-          <p className="auth-inline-foot">SampahKu · Marketplace Rongsokan Transparan</p>
-        </div>
-      </motion.section>
+          </div>
+        </motion.section>
+      </div>
+
+      <p className="auth-footer-note">SampahKu · Marketplace Rongsokan Transparan</p>
 
       <AnimatePresence>
         {err && (
