@@ -10,7 +10,7 @@ import {
   Phone, MessageSquare, Send, Camera, Image as ImageIcon, Eye, EyeOff, Landmark, CreditCard,
   QrCode, RefreshCw, Leaf, Cloud, Trees, Droplets, Settings, Lock, Headphones, ChevronRight,
   ArrowLeft, ArrowRight, Share2, Download, Users, Layers, GitBranch, Route, Package, Recycle,
-  Cpu, Wrench, FileText, Droplet, Banknote, Info, Sparkles, Award, Navigation, Delete, Shuffle,
+  Cpu, Wrench, FileText, Droplet, Banknote, Info, Award, Navigation, Delete, Shuffle,
   BarChart3, ListOrdered, User, Sun, Moon,
 } from 'lucide-react';
 import AmbientBackground from './components/AmbientBackground.jsx';
@@ -562,7 +562,7 @@ function CollectorPanel({ token, user, goDetail, isDark }) {
             <b className="small">{kg.toFixed(1)} kg ({tonase ? Math.round(kg / tonase * 100) : 0}%)</b>
           </div>
         ))}
-        <p className="small muted row" style={{ margin: '10px 0 0' }}><Leaf size={15} color="#15803D" /> Estimasi reduksi emisi CO₂ dari depo Anda: <b>−{(tonase * 0.8).toFixed(1)} kg CO₂e</b></p>
+        <p className="small muted row" style={{ margin: '10px 0 0' }}><Leaf size={15} color="var(--ok)" /> Estimasi reduksi emisi CO₂ dari depo Anda: <b>−{(tonase * 0.8).toFixed(1)} kg CO₂e</b></p>
       </section>
 
       <section className="card" id="atur-harga" style={{ marginTop: 14 }}>
@@ -643,14 +643,14 @@ function AdminPanel({ token, nestedTree, reloadCategories }) {
           <button className="side-item" onClick={() => scrollTo('log-admin')}><ShieldCheck size={16} /> Log Audit</button>
         </div>
         <div className="side-foot" style={{ marginTop: 18, background: 'var(--bg-soft)', border: '1px solid var(--border)', borderRadius: 14, padding: 12 }}>
-          <div className="small"><b>Status Sistem</b> <span style={{ color: '#15803D', fontWeight: 800 }}>● Online</span></div>
+          <div className="small"><b>Status Sistem</b> <span style={{ color: 'var(--ok)', fontWeight: 800 }}>● Online</span></div>
           <div className="small muted">Surabaya · Kliring Simulasi</div>
         </div>
       </aside>
 
       <div className="admin-main">
         <div className="row" style={{ justifyContent: 'space-between' }}>
-          <span className="small muted">Back-Office › <b style={{ color: '#15803D' }}>Pusat Monitoring</b></span>
+          <span className="small muted">Back-Office › <b style={{ color: 'var(--ok)' }}>Pusat Monitoring</b></span>
           <span className="input-icon" style={{ flex: 1, maxWidth: 420 }}>
             <span className="fi"><Search size={16} /></span>
             <input placeholder="Cari nama atau email pengguna…" value={userQ} onChange={(e) => setUserQ(e.target.value)} style={{ borderRadius: 999 }} />
@@ -811,7 +811,7 @@ function AddressSheet({ open, onClose, addresses, nodes, selectedId, onSelect, o
               <div className="grid" style={{ marginTop: 12 }}>
                 {addresses.map((a) => (
                   <div key={a.id} className={`addr-item ${a.id === selectedId ? 'selected' : ''}`} onClick={() => { onSelect?.(a); onClose(); }} role="button" tabIndex={0}>
-                    <span className="radio-dot" style={a.id === selectedId ? { background: '#15803D', borderColor: '#15803D', color: '#fff' } : {}}>{a.id === selectedId ? <Check size={13} strokeWidth={3} /> : ''}</span>
+                    <span className="radio-dot" style={a.id === selectedId ? { background: 'var(--primary-600)', borderColor: 'var(--primary-600)', color: '#fff' } : {}}>{a.id === selectedId ? <Check size={13} strokeWidth={3} /> : ''}</span>
                     <span style={{ flex: 1 }}>
                       <b>{a.label || 'Rumah'}</b> {a.is_main === 1 && <span className="badge b-ok">Utama</span>}<br />
                       <span className="small"><b>{a.recipient_name}</b>{a.phone ? ` · ${a.phone}` : ''}</span><br />
@@ -1035,12 +1035,29 @@ export default function App() {
     const g = new Graph(); graph.nodes.forEach((n) => g.addNode(n.id, n.label)); graph.edges.forEach((e) => g.addEdge(e.from, e.to, e.weight));
     return g.shortestPath('home', nearestDepo.node_id).path;
   }, [graph, nearestDepo]);
+  const topMarketPrices = useMemo(() => {
+    const byCommodity = new Map();
+    for (const c of collectors) {
+      for (const p of (c.prices || [])) {
+        const prev = byCommodity.get(p.commodity_id);
+        if (!prev || p.price_per_kg > prev.price_per_kg) {
+          byCommodity.set(p.commodity_id, {
+            commodity_id: p.commodity_id,
+            name: p.name,
+            price_per_kg: p.price_per_kg,
+            collector: c,
+          });
+        }
+      }
+    }
+    return [...byCommodity.values()].sort((a, b) => b.price_per_kg - a.price_per_kg).slice(0, 4);
+  }, [collectors]);
 
   /* ================= HALAMAN AUTH ================= */
   if (!user || !token) {
     return (
       <MotionConfig reducedMotion="user">
-        <AmbientBackground />
+        <AmbientBackground theme={theme} />
         <AuthScreen
           authMode={authMode} setAuthMode={setAuthMode}
           authForm={authForm} setAuthForm={setAuthForm}
@@ -1079,7 +1096,7 @@ export default function App() {
 
   return (
     <MotionConfig reducedMotion="user">
-      <AmbientBackground />
+      <AmbientBackground theme={theme} />
       <div className="app-root">
         <header className="topbar">
           <div className="logo" style={{ cursor: 'pointer' }} onClick={() => setView(user.role === 'collector' ? 'collector' : user.role === 'admin' ? 'admin' : 'beranda')}>
@@ -1139,119 +1156,215 @@ export default function App() {
             {view === 'admin' && user.role === 'admin' && <AdminPanel token={token} nestedTree={nestedTree} reloadCategories={reloadCategories} />}
 
             {view === 'beranda' && user.role === 'warga' && <>
-              <div className="row" style={{ justifyContent: 'space-between', marginBottom: 12 }}>
-                <div>
-                  <div style={{ fontSize: 21, fontWeight: 800 }}>Halo, {user.name.split(' ')[0]}</div>
-                  <div className="small muted row" style={{ gap: 5 }}><MapPin size={14} color="#15803D" /> {selectedAddress ? `${selectedAddress.label} · ${selectedAddress.full_address.split(',').slice(-2).join(',').trim()}` : 'Gubeng, Surabaya'} — jarak dihitung dari lokasimu</div>
+              <div className="beranda-locbar">
+                <div className="row" style={{ gap: 8 }}>
+                  <span className="loc-greeting">Halo, {user.name.split(' ')[0]}</span>
+                  <span className="loc-sep" aria-hidden="true">·</span>
+                  <span className="small muted row" style={{ gap: 5 }}>
+                    <MapPin size={14} color="var(--ok)" />
+                    {selectedAddress ? `${selectedAddress.label} (${selectedAddress.full_address.split(',').slice(-2).join(',').trim()})` : 'Gubeng, Surabaya'}
+                  </span>
                 </div>
-                <button className="badge b-ok" style={{ cursor: 'pointer' }} onClick={() => setAddrSheetOpen(true)}><MapPin size={13} /> Ubah Titik</button>
+                <button className="btn secondary small pill" onClick={() => setAddrSheetOpen(true)}><MapPin size={14} /> Ubah Titik</button>
               </div>
 
-              <div className="hero">
-                <span className="hero-kicker"><Sparkles size={13} /> Marketplace Daur Ulang · SDG 11 &amp; 12</span>
-                <h1>Ubah Sampah Jadi Berkah &amp; Saldo</h1>
-                <p>Bandingkan harga per kg antar depo terdekat, jadwalkan jemput gratis, timbang transparan, dan terima saldo langsung di SampahPay.</p>
-                <div className="hero-stats">
-                  <div className="hero-stat"><Store size={19} color="#EFE2BC" /><div><b>{collectors.length} Depo</b><span>Mitra aktif sekitar</span></div></div>
-                  <div className="hero-stat"><Compass size={19} color="#EFE2BC" /><div><b>{nearestDepo?.distance_km != null ? `${nearestDepo.distance_km.toFixed(1)} km` : '—'}</b><span>Depo terdekat (Dijkstra)</span></div></div>
-                  <div className="hero-stat"><Truck size={19} color="#EFE2BC" /><div><b>Rp0</b><span>Biaya jemput &amp; admin</span></div></div>
+              {/* Editorial Split Hero + Live Commodity Price Board */}
+              <section className="hero-editorial">
+                <div className="hero-copy">
+                  <div className="hero-eyebrow">
+                    <i className="live-dot" /> SURABAYA · {collectors.length} DEPO AKTIF · RP0 ADMIN
+                  </div>
+                  <h1>Setor rongsokan ke depo terdekat.</h1>
+                  <p className="hero-lead">
+                    Bandingkan harga beli kiloan secara terbuka antar pengepul, pilih jemput gratis atau antar sendiri, lalu timbang bersama di lokasi.
+                  </p>
+                  <div className="hero-actions">
+                    {nearestDepo && (
+                      <button className="btn pill" onClick={() => openCollector(nearestDepo)}>
+                        Setor ke Depo Terdekat <ArrowRight size={16} />
+                      </button>
+                    )}
+                    <button className="btn secondary pill" onClick={() => document.getElementById('hasil-pencarian')?.scrollIntoView({ behavior: 'smooth' })}>
+                      Lihat Semua Depo
+                    </button>
+                  </div>
+                  {nearestDepo && (
+                    <div className="hero-meta-line">
+                      <span>Terdekat: <b>{nearestDepo.depo_name}</b> ({nearestDepo.distance_km?.toFixed(1)} km)</span>
+                      <span>·</span>
+                      <span>Pencairan langsung ke SampahPay</span>
+                    </div>
+                  )}
                 </div>
-              </div>
 
-              <form className="input-icon" style={{ marginBottom: 14 }} onSubmit={(e) => { e.preventDefault(); loadCollectors(); document.getElementById('hasil-pencarian')?.scrollIntoView({ behavior: 'smooth', block: 'start' }); e.currentTarget.querySelector('input')?.blur(); }}>
-                <span className="fi"><Search size={18} /></span>
-                <input style={{ borderRadius: 999, paddingLeft: 46, paddingRight: 56 }} placeholder="Cari pengepul atau depo… (mis. Berkah, Logam, Jelantah)" value={search} onChange={(e) => setSearch(e.target.value)} aria-label="Cari pengepul atau depo" />
-                <button type="submit" className="search-btn" aria-label="Cari sekarang"><Search size={17} /></button>
-              </form>
-
-              <div className="row small" style={{ marginBottom: 10 }}>
-                <span className="muted row" style={{ fontWeight: 700, gap: 5 }}><ArrowUpDown size={14} /> URUTKAN:</span>
-                {[['distance', 'Jarak Terdekat', Compass], ['price', 'Harga Tertinggi', TrendingUp], ['rating', 'Rating Tertinggi', Star]].map(([k, l, Icon]) => (
-                  <button key={k} className={`chip ${sort === k ? 'active' : ''}`} onClick={() => setSort(k)}><Icon size={14} />{l}</button>
-                ))}
-                <button className={`chip ${pickupOnly ? 'active' : ''}`} onClick={() => setPickupOnly(!pickupOnly)}><Truck size={14} /> Jemput ≤5 kg {pickupOnly && <Check size={14} />}</button>
-              </div>
-
-              <div className="row" style={{ overflowX: 'auto', flexWrap: 'nowrap', paddingBottom: 6, marginBottom: 14 }}>
-                <button className={`chip ${catId === 'all' ? 'active' : ''}`} onClick={() => setCatId('all')}><Recycle size={14} /> Semua Kategori</button>
-                {topCats.map((c) => <button key={c.id} className={`chip ${catId === c.id ? 'active' : ''}`} onClick={() => setCatId(c.id)}><CategoryIcon name={c.name} size={14} /> {c.name}</button>)}
-              </div>
-
-              <section className="card offer-card" style={{ marginBottom: 16 }}>
-                <div className="offer-banner plain">
-                  <span className="row" style={{ gap: 7 }}><Route size={16} /> Peta Pengepul &amp; Rute Terpendek</span>
-                  <span className="badge b-ok"><i className="live-dot" /> Dijkstra Aktif</span>
-                </div>
-                <div className="offer-body">
-                  <GraphSVG graph={graph} highlight={nearestPath} dark={isDark} />
-                  <p className="small muted" style={{ margin: '10px 0 0' }}>Jalur terpendek dari Rumah Anda ke <b>{nearestDepo?.depo_name || 'depo terdekat'}</b>: <b>{nearestPath.join(' → ') || '—'}</b></p>
+                <div className="hero-board" aria-label="Papan harga beli tertinggi hari ini">
+                  <div className="hb-head">
+                    <span>HARGA BELI TERTINGGI HARI INI</span>
+                    <span className="hb-live"><i className="live-dot" /> Katalog Live</span>
+                  </div>
+                  <div className="hb-list">
+                    {topMarketPrices.length === 0 ? (
+                      <div className="small muted" style={{ padding: '16px 0' }}>Memuat katalog harga depo…</div>
+                    ) : topMarketPrices.map((item) => (
+                      <button key={item.commodity_id} type="button" className="hb-row" onClick={() => openCollector(item.collector)}>
+                        <span className="hb-ic"><CategoryIcon name={item.name} size={16} /></span>
+                        <span className="hb-name">
+                          <b>{item.name}</b>
+                          <span>{item.collector.depo_name} · {item.collector.distance_km != null ? `${item.collector.distance_km.toFixed(1)} km` : 'Surabaya'}</span>
+                        </span>
+                        <span className="hb-price">
+                          <b className="num">{rp(item.price_per_kg)}</b>
+                          <span>/kg</span>
+                        </span>
+                        <ChevronRight size={15} className="hb-chev" />
+                      </button>
+                    ))}
+                  </div>
+                  <div className="hb-foot">
+                    <span>Klik komoditas untuk langsung setor ke depo</span>
+                    <span>Timbangan digital</span>
+                  </div>
                 </div>
               </section>
 
-              <div className="row" style={{ justifyContent: 'space-between', marginBottom: 4 }}>
-                <h3 id="hasil-pencarian" style={{ margin: 0, scrollMarginTop: 90 }}>{filteredCollectors.length} Pengepul di Sekitarmu</h3>
-                {(catId !== 'all' || search || pickupOnly) && (
-                  <button className="chip" style={{ minHeight: 36, padding: '4px 12px' }} onClick={() => { setCatId('all'); setSearch(''); setPickupOnly(false); }}><X size={14} /> Hapus filter</button>
-                )}
-              </div>
-              <p className="small muted" style={{ marginTop: 2 }}>Diurutkan dengan <b>mergeSort</b> · patokan harga tertinggi per komoditas di masing-masing depo.</p>
+              {/* Toolbar Pencarian & Filter */}
+              <div className="market-toolbar">
+                <form className="input-icon market-search" onSubmit={(e) => { e.preventDefault(); loadCollectors(); document.getElementById('hasil-pencarian')?.scrollIntoView({ behavior: 'smooth', block: 'start' }); e.currentTarget.querySelector('input')?.blur(); }}>
+                  <span className="fi"><Search size={18} /></span>
+                  <input style={{ borderRadius: 999, paddingLeft: 46, paddingRight: 56 }} placeholder="Cari pengepul atau depo… (mis. Berkah, Logam, Jelantah)" value={search} onChange={(e) => setSearch(e.target.value)} aria-label="Cari pengepul atau depo" />
+                  <button type="submit" className="search-btn" aria-label="Cari sekarang"><Search size={17} /></button>
+                </form>
 
-              {loadingCollectors ? (
-                <div className="grid grid2" aria-label="Memuat depo">{[1, 2].map((i) => <div key={i} className="card"><div className="skeleton" style={{ height: 54, width: '70%' }} /><div className="skeleton" style={{ height: 18, marginTop: 12, width: '90%' }} /><div className="skeleton" style={{ height: 18, marginTop: 8, width: '55%' }} /></div>)}</div>
-              ) : filteredCollectors.length === 0 ? (
-                <div className="card empty">Tidak ada depo untuk filter ini.<br /><button className="btn secondary small pill" style={{ marginTop: 12 }} onClick={() => { setCatId('all'); setSearch(''); setPickupOnly(false); }}>Lihat semua depo</button></div>
-              ) : <>
-                <div className="grid grid2">
-                  {filteredCollectors.map((c, ci) => (
-                    <motion.article key={c.id} className="card offer-card collector-card"
-                      initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.25, delay: Math.min(ci * 0.05, 0.2) }}>
-                      <div className={`offer-banner ${ci === 0 && sort === 'price' ? '' : 'plain'}`}>
-                        <span className="row" style={{ gap: 6 }}>
-                          {ci === 0 && sort === 'price' ? <><Award size={15} /> PILIHAN HARGA TERTINGGI</> : (c.is_verified ? <><ShieldCheck size={15} /> Pengepul Terverifikasi</> : <><Store size={15} /> Pengepul Sekitar</>)}
-                        </span>
-                        <span>{c.distance_km != null ? `${c.distance_km.toFixed(1)} km` : '—'}</span>
-                      </div>
-                      <div className="offer-body">
-                        <div className="row" onClick={() => openCollector(c)}>
-                          <div className="thumb-tile"><CategoryIcon name={c.depo_name} size={26} /></div>
-                          <div style={{ flex: 1, minWidth: 0 }}>
-                            <div className="row" style={{ gap: 6 }}>
-                              <b style={{ fontSize: 16.5 }}>{c.depo_name}</b>
-                              {(() => {
-                                const ph = parseHours(c.operational_hours);
-                                return isOpenNow(c.operational_hours, nowTick)
-                                  ? <span className="badge b-ok"><i className="live-dot" /> Buka s.d. {ph?.end}</span>
-                                  : <span className="badge b-gray">● Tutup</span>;
-                              })()}
-                            </div>
-                            <div className="small muted row" style={{ gap: 8, marginTop: 3 }}>
-                              <span style={{ color: '#D97706', fontWeight: 700 }}><Star size={13} fill="#D97706" style={{ marginRight: 2 }} />{c.rating}</span>
-                              <span>({180 + ci * 37} ulasan)</span>
-                              <span>· <Clock size={12} style={{ marginRight: 2 }} />{c.operational_hours}</span>
-                            </div>
-                          </div>
-                        </div>
-                        <div className="estimate-box">
-                          <span><span className="small muted" style={{ fontWeight: 700, fontSize: 11.5, letterSpacing: '.04em' }}>HARGA HINGGA</span><br /><span className="amount">{rp(c.best_price)}<span className="small muted"> /kg</span></span></span>
-                          <span style={{ textAlign: 'right' }}><span className="small muted">syarat jemput</span><br /><span className="badge b-primary">min. {c.min_pickup_weight_kg} kg</span></span>
-                        </div>
-                        <div className="small muted" style={{ marginBottom: 14, display: 'grid', gap: 4 }}>
-                          <div className="row" style={{ gap: 6 }}><Truck size={14} color="#15803D" /> <span><b>Jemput Gratis</b> (min. {c.min_pickup_weight_kg} kg)</span></div>
-                          <div className="row" style={{ gap: 6 }}><Scale size={14} color="#15803D" /> <span>{c.verified_timbangan_iot ? 'Timbangan digital terkalibrasi' : 'Timbangan transparan di lokasi'}</span></div>
-                        </div>
-                        <div className="row">
-                          <button className="btn secondary pill small" style={{ flex: 1 }} onClick={() => openCollector(c)}>Lihat Harga</button>
-                          <button className="btn pill small" style={{ flex: 1.3 }} onClick={() => openCollector(c)}>Pilih Pengepul <ArrowRight size={15} /></button>
-                        </div>
-                      </div>
-                    </motion.article>
+                <div className="row small" style={{ gap: 8 }}>
+                  <span className="muted row" style={{ fontWeight: 700, gap: 5, fontSize: 12, letterSpacing: '.04em' }}><ArrowUpDown size={13} /> URUTKAN</span>
+                  {[['distance', 'Terdekat', Compass], ['price', 'Harga Tertinggi', TrendingUp], ['rating', 'Rating', Star]].map(([k, l, Icon]) => (
+                    <button key={k} className={`chip ${sort === k ? 'active' : ''}`} onClick={() => setSort(k)}><Icon size={14} />{l}</button>
                   ))}
+                  <button className={`chip ${pickupOnly ? 'active' : ''}`} onClick={() => setPickupOnly(!pickupOnly)}><Truck size={14} /> Jemput ≤5 kg {pickupOnly && <Check size={14} />}</button>
                 </div>
-                <div className="soft-banner" style={{ marginTop: 14 }}>
-                  <span className="icon-tile green"><ShieldCheck size={20} /></span>
-                  <span className="small">Semua transaksi ditimbang secara transparan dan pembayaran masuk ke SampahPay tanpa biaya potongan admin.</span>
+
+                <div className="row" style={{ overflowX: 'auto', flexWrap: 'nowrap', paddingBottom: 2 }}>
+                  <button className={`chip ${catId === 'all' ? 'active' : ''}`} onClick={() => setCatId('all')}><Recycle size={14} /> Semua Kategori</button>
+                  {topCats.map((c) => <button key={c.id} className={`chip ${catId === c.id ? 'active' : ''}`} onClick={() => setCatId(c.id)}><CategoryIcon name={c.name} size={14} /> {c.name}</button>)}
                 </div>
-              </>}
+              </div>
+
+              {/* Asymmetric 2-Column Marketplace Layout */}
+              <div className="beranda-layout">
+                <div className="beranda-main">
+                  <div className="row" style={{ justifyContent: 'space-between', marginBottom: 12 }}>
+                    <div>
+                      <h2 id="hasil-pencarian" style={{ margin: 0, fontSize: 23, scrollMarginTop: 90 }}>{filteredCollectors.length} Pengepul di Sekitarmu</h2>
+                      <p className="small muted" style={{ margin: '2px 0 0' }}>Diurutkan dengan <b>mergeSort</b> · tampilkan harga tertinggi aktual tiap depo.</p>
+                    </div>
+                    {(catId !== 'all' || search || pickupOnly) && (
+                      <button className="chip" style={{ minHeight: 36, padding: '4px 12px' }} onClick={() => { setCatId('all'); setSearch(''); setPickupOnly(false); }}><X size={14} /> Reset filter</button>
+                    )}
+                  </div>
+
+                  {loadingCollectors ? (
+                    <div className="grid" aria-label="Memuat depo">{[1, 2].map((i) => <div key={i} className="card"><div className="skeleton" style={{ height: 54, width: '70%' }} /><div className="skeleton" style={{ height: 18, marginTop: 12, width: '90%' }} /><div className="skeleton" style={{ height: 18, marginTop: 8, width: '55%' }} /></div>)}</div>
+                  ) : filteredCollectors.length === 0 ? (
+                    <div className="card empty">Tidak ada depo untuk filter ini.<br /><button className="btn secondary small pill" style={{ marginTop: 12 }} onClick={() => { setCatId('all'); setSearch(''); setPickupOnly(false); }}>Lihat semua depo</button></div>
+                  ) : (
+                    <div className="depo-list">
+                      {filteredCollectors.map((c, ci) => {
+                        const ph = parseHours(c.operational_hours);
+                        const open = isOpenNow(c.operational_hours, nowTick);
+                        const top3 = [...(c.prices || [])].sort((a, b) => b.price_per_kg - a.price_per_kg).slice(0, 3);
+                        const extraCount = Math.max(0, (c.prices?.length || 0) - 3);
+                        return (
+                          <motion.article
+                            key={c.id}
+                            className="card depo-card"
+                            onClick={() => openCollector(c)}
+                            initial={{ opacity: 0, y: 12 }}
+                            animate={{ opacity: 1, y: 0 }}
+                            transition={{ duration: 0.24, delay: Math.min(ci * 0.05, 0.2) }}
+                          >
+                            <div className="depo-top">
+                              <div className="thumb-tile"><CategoryIcon name={c.depo_name} size={24} /></div>
+                              <div className="depo-title-col">
+                                <div className="row" style={{ gap: 7 }}>
+                                  <h3 className="depo-name">{c.depo_name}</h3>
+                                  {!!c.is_verified && <span className="depo-verified" title="Mitra Terverifikasi"><ShieldCheck size={15} /></span>}
+                                  {ci === 0 && sort === 'price' && <span className="badge b-gold"><Award size={12} /> Tertinggi</span>}
+                                </div>
+                                <div className="depo-sub">
+                                  <span className="depo-rating"><Star size={13} fill="currentColor" /> {c.rating}</span>
+                                  <span>·</span>
+                                  <span className={open ? 'depo-open' : 'muted'}>{open ? `Buka s.d. ${ph?.end} WIB` : `Tutup · Buka ${ph?.start}`}</span>
+                                  <span>·</span>
+                                  <span>{c.verified_timbangan_iot ? 'Timbangan digital' : 'Timbangan di lokasi'}</span>
+                                </div>
+                              </div>
+                              <div className="depo-dist">
+                                <b className="num">{c.distance_km != null ? `${c.distance_km.toFixed(1)} km` : '—'}</b>
+                                <span>rute Dijkstra</span>
+                              </div>
+                            </div>
+
+                            <div className="depo-price-tags">
+                              {top3.map((p) => (
+                                <div key={p.commodity_id} className="depo-price-item">
+                                  <span>{p.name}</span>
+                                  <b className="num">{rp(p.price_per_kg)}<small>/kg</small></b>
+                                </div>
+                              ))}
+                              {extraCount > 0 && <div className="depo-price-more">+{extraCount} lainnya</div>}
+                            </div>
+
+                            <div className="depo-foot">
+                              <div className="depo-terms">
+                                <span><Truck size={14} /> Jemput gratis min. <b>{c.min_pickup_weight_kg} kg</b></span>
+                                <span><Clock size={14} /> {c.operational_hours} WIB</span>
+                              </div>
+                              <button type="button" className="btn small pill" onClick={(e) => { e.stopPropagation(); openCollector(c); }}>
+                                Lihat &amp; Setor <ArrowRight size={15} />
+                              </button>
+                            </div>
+                          </motion.article>
+                        );
+                      })}
+                    </div>
+                  )}
+                </div>
+
+                <aside className="beranda-aside">
+                  <section className="card aside-map-card">
+                    <div className="row" style={{ justifyContent: 'space-between', marginBottom: 10 }}>
+                      <span className="row" style={{ gap: 7, fontWeight: 700, fontSize: 14.5 }}><Route size={16} color="var(--ok)" /> Peta &amp; Rute Terpendek</span>
+                      <span className="badge b-ok"><i className="live-dot" /> Dijkstra</span>
+                    </div>
+                    <GraphSVG graph={graph} highlight={nearestPath} dark={isDark} />
+                    <div className="aside-route-foot">
+                      <div>
+                        <div className="small muted">Jalur terpendek ke <b>{nearestDepo?.depo_name || 'depo terdekat'}</b></div>
+                        <div className="route-nodes">{nearestPath.join(' → ') || '—'}</div>
+                      </div>
+                      {nearestDepo && (
+                        <button className="btn secondary small pill" onClick={() => openCollector(nearestDepo)}>Buka Depo</button>
+                      )}
+                    </div>
+                  </section>
+
+                  <section className="card aside-note">
+                    <div className="aside-note-head">STANDAR TRANSAKSI SAMPAHKU</div>
+                    <div className="aside-note-row">
+                      <Scale size={16} />
+                      <div><b>Timbangan Digital Bersama</b><span>Berat diverifikasi di lokasi sebelum nota diterbitkan.</span></div>
+                    </div>
+                    <div className="aside-note-row">
+                      <Truck size={16} />
+                      <div><b>Jemput Gratis Sesuai Batas</b><span>Di bawah batas minimal tetap bisa antar sendiri ke depo.</span></div>
+                    </div>
+                    <div className="aside-note-row">
+                      <ShieldCheck size={16} />
+                      <div><b>Pencairan Rp0 Admin</b><span>Total hasil timbang masuk utuh ke SampahPay atau tunai.</span></div>
+                    </div>
+                  </section>
+                </aside>
+              </div>
             </>}
 
             {view === 'detail' && selectedCollector && (
@@ -1268,7 +1381,7 @@ export default function App() {
                     <span><Star size={14} fill="#F59E0B" color="#F59E0B" style={{ marginRight: 3 }} /><b>{selectedCollector.rating}</b> ({180 + (selectedCollector.id || 0) * 37} ulasan)</span>
                     <span>· <MapPin size={14} style={{ marginRight: 3 }} />{selectedCollector.distance_km != null ? selectedCollector.distance_km.toFixed(1) + ' km' : '—'} dari rumahmu</span>
                   </p>
-                  {selectedCollector.is_verified && <span className="badge b-gold" style={{ marginTop: 12 }}><ShieldCheck size={13} /> Mitra Terverifikasi SampahKu</span>}
+                  {!!selectedCollector.is_verified && <span className="badge b-gold" style={{ marginTop: 12 }}><ShieldCheck size={13} /> Mitra Terverifikasi SampahKu</span>}
                 </div>
 
                 <div className="info3 span2" style={{ margin: 0 }}>
@@ -1307,7 +1420,7 @@ export default function App() {
                 </div>
 
                 <div className="card">
-                  <div className="row" style={{ justifyContent: 'space-between' }}><h3 style={{ margin: 0 }}>Ulasan Warga</h3><span className="small" style={{ color: '#15803D', fontWeight: 700 }}>{selectedCollector.rating} / 5.0</span></div>
+                  <div className="row" style={{ justifyContent: 'space-between' }}><h3 style={{ margin: 0 }}>Ulasan Warga</h3><span className="small" style={{ color: 'var(--ok)', fontWeight: 700 }}>{selectedCollector.rating} / 5.0</span></div>
                   <div style={{ background: 'var(--bg-softer)', border: '1px solid var(--border-soft)', borderRadius: 14, padding: '12px 14px', marginTop: 12 }}>
                     <div className="row"><span className="avatar-circle" style={{ width: 36, height: 36, fontSize: 13 }}>DR</span><span><b>Dian Rahmawati</b><br /><span className="small muted">Setor Kardus 32 kg · 2 hari lalu</span></span><span style={{ marginLeft: 'auto', color: '#D97706' }}>★★★★★</span></div>
                     <p className="small" style={{ margin: '8px 0 0' }}>“Timbangan pas dan jujur. Begitu penimbangan selesai, saldo langsung masuk ke SampahPay tanpa potongan.”</p>
@@ -1317,7 +1430,7 @@ export default function App() {
                 <div className="card span2">
                   <h3 style={{ marginTop: 0 }}>Ketentuan &amp; Syarat Transaksi</h3>
                   {['Sampah dipilah dan diikat rapi dalam keadaan kering.', 'Penimbangan dilakukan bersama dengan timbangan digital resmi.', 'Pencairan saldo via SampahPay atau tunai tanpa potongan biaya admin.'].map((t) => (
-                    <p key={t} className="small row" style={{ margin: '8px 0' }}><CheckCircle2 size={15} color="#15803D" /> {t}</p>
+                    <p key={t} className="small row" style={{ margin: '8px 0' }}><CheckCircle2 size={15} color="var(--ok)" /> {t}</p>
                   ))}
                 </div>
 
@@ -1339,7 +1452,7 @@ export default function App() {
                 ) : <>
                   <div className="card span2 addr-top-card">
                     <div className="row" style={{ justifyContent: 'space-between' }}>
-                      <span className="small muted row" style={{ fontWeight: 700, letterSpacing: '.04em' }}><MapPin size={14} color="#15803D" /> ALAMAT PENJEMPUTAN</span>
+                      <span className="small muted row" style={{ fontWeight: 700, letterSpacing: '.04em' }}><MapPin size={14} color="var(--ok)" /> ALAMAT PENJEMPUTAN</span>
                       <button type="button" className="switch-btn" onClick={() => setAddrSheetOpen(true)}>{addresses.length ? 'Gunakan Alamat Lain' : 'Tambah Alamat'}</button>
                     </div>
                     {selectedAddress ? (
@@ -1355,7 +1468,7 @@ export default function App() {
                   </div>
 
                   <div className="card span2">
-                    <div className="row" style={{ justifyContent: 'space-between' }}><span className="small muted" style={{ fontWeight: 700 }}>MITRA DEPO TERPILIH</span>{cartCollector?.is_verified && <span className="badge b-ok"><ShieldCheck size={13} /> Terverifikasi</span>}</div>
+                    <div className="row" style={{ justifyContent: 'space-between' }}><span className="small muted" style={{ fontWeight: 700 }}>MITRA DEPO TERPILIH</span>{!!cartCollector?.is_verified && <span className="badge b-ok"><ShieldCheck size={13} /> Terverifikasi</span>}</div>
                     <div className="row" style={{ marginTop: 10 }}>
                       <span className="thumb-tile"><CategoryIcon name={cartCollector?.depo_name} size={24} /></span>
                       <span style={{ flex: 1 }}><b style={{ fontSize: 17 }}>{cartCollector?.depo_name}</b><br /><span className="small muted"><Star size={13} fill="#D97706" color="#D97706" style={{ marginRight: 2 }} />{cartCollector?.rating} · {cartCollector?.distance_km != null ? cartCollector.distance_km.toFixed(1) + ' km (Dijkstra)' : 'Surabaya'}</span></span>
@@ -1370,7 +1483,7 @@ export default function App() {
                         <span className="icon-tile green"><CategoryIcon name={it.name} size={20} /></span>
                         <span style={{ flex: 1 }}><b>{it.name}</b><br /><span className="muted small">Harga {rp(it.price_per_kg)}/kg · node #{idx}</span></span>
                         <WeightStepper value={it.weight_kg} onChange={(v) => { const cur = cartRef.current.getAt(idx); if (cur) cartRef.current.update(idx, { ...cur, weight_kg: Number(v) || 0 }); bumpCart(); }} />
-                        <span style={{ minWidth: 92, textAlign: 'right' }}><b>{rp(it.weight_kg * it.price_per_kg)}</b><br /><button className="small" style={{ background: 'none', border: 'none', color: '#BA1A1A', fontWeight: 700 }} onClick={() => deleteCartItem(idx)}>Hapus</button></span>
+                        <span style={{ minWidth: 92, textAlign: 'right' }}><b>{rp(it.weight_kg * it.price_per_kg)}</b><br /><button className="small" style={{ background: 'none', border: 'none', color: 'var(--bad)', fontWeight: 700 }} onClick={() => deleteCartItem(idx)}>Hapus</button></span>
                       </div>
                     ))}
                     <div className="row" style={{ justifyContent: 'space-between', marginTop: 10 }}>
@@ -1378,7 +1491,7 @@ export default function App() {
                       <span className="small">Berat total <b>{cartWeight.toFixed(1)} kg</b></span>
                     </div>
                     <div className="soft-banner" style={{ marginTop: 12 }}>
-                      {pickupMode === 'jemput' ? <Truck size={18} color="#15803D" /> : <AlertTriangle size={18} color="#B45309" />}
+                      {pickupMode === 'jemput' ? <Truck size={18} color="var(--ok)" /> : <AlertTriangle size={18} color="var(--warn)" />}
                       <span className="small">{pickupMode === 'jemput' ? `${cartWeight.toFixed(1)} kg ≥ batas ${minPickup} kg — opsi Jemput ke Rumah tersedia gratis.` : `Berat ${cartWeight.toFixed(1)} kg di bawah batas jemput ${minPickup} kg — pilih Antar Sendiri ke Depo atau tambah beratnya.`}</span>
                     </div>
                   </div>
@@ -1414,8 +1527,8 @@ export default function App() {
                   <div className="card span2">
                     <h3 style={{ marginTop: 0 }}>Rincian Perhitungan Estimasi</h3>
                     <div className="price-row"><span>Estimasi Sampah ({cartWeight.toFixed(1)} kg)</span><b>{rp(cartTotal)}</b></div>
-                    <div className="price-row"><span>Biaya Layanan Jemput</span><span><s className="muted small">Rp10.000</s> <b style={{ color: '#15803D' }}>Gratis</b></span></div>
-                    <div className="price-row"><span>Biaya Platform SampahKu</span><b style={{ color: '#15803D' }}>Rp0</b></div>
+                    <div className="price-row"><span>Biaya Layanan Jemput</span><span><s className="muted small">Rp10.000</s> <b style={{ color: 'var(--ok)' }}>Gratis</b></span></div>
+                    <div className="price-row"><span>Biaya Platform SampahKu</span><b style={{ color: 'var(--ok)' }}>Rp0</b></div>
                     <div className="row" style={{ justifyContent: 'space-between', marginTop: 10 }}><span><b>Total Estimasi Diterima</b><br /><span className="small muted">Nilai akhir mengikuti hasil timbangan digital</span></span><span className="amount">{rp(cartTotal)}</span></div>
                     <div className="info-alert" style={{ margin: '12px 0' }}><Leaf size={20} /><span className="small"><b>Dampak Lingkungan Anda</b><br />Menghemat ±{(cartWeight * 0.8).toFixed(1)} kg CO₂e dan ±{Math.round(cartWeight * 2)} liter air dari daur ulang ini.</span></div>
                     <label className="row small" style={{ alignItems: 'flex-start' }}><input type="checkbox" checked={agreeTerms} onChange={(e) => setAgreeTerms(e.target.checked)} /><span>Saya menyetujui ketentuan penimbangan transparan dan penjemputan SampahKu.</span></label>
@@ -1474,7 +1587,7 @@ export default function App() {
                     <a className="btn secondary pill small" style={{ flex: 1 }} href="tel:+6281200000010"><Phone size={15} /> Telepon {user.role === 'collector' ? 'Warga' : 'Depo'}</a>
                     <a className="btn pill small" style={{ flex: 1 }} href="#chat-koordinasi"><MessageSquare size={15} /> Chat {user.role === 'collector' ? 'Warga' : 'Mitra'}</a>
                   </div>
-                  {selectedTrx.pickup_address_text && <p className="small" style={{ margin: '12px 0 0' }}><MapPin size={14} color="#15803D" style={{ marginRight: 4 }} /><b>Alamat:</b> {selectedTrx.pickup_address_text}</p>}
+                  {selectedTrx.pickup_address_text && <p className="small" style={{ margin: '12px 0 0' }}><MapPin size={14} color="var(--ok)" style={{ marginRight: 4 }} /><b>Alamat:</b> {selectedTrx.pickup_address_text}</p>}
                   <p className="small muted" style={{ margin: '6px 0 0' }}>Penjual: <b>{selectedTrx.seller_name}</b> · Pengepul: <b>{selectedTrx.collector_name}</b> · Pembayaran: <b>{selectedTrx.payment_method === 'sampahpay' ? 'SampahPay' : 'Tunai'}</b></p>
                 </div>
 
@@ -1489,7 +1602,7 @@ export default function App() {
                       <span className="small">{rp(it.price_per_kg)} /kg</span>
                     </div>
                   ))}
-                  <div className="price-row"><span>Biaya Penjemputan</span><b style={{ color: '#15803D' }}>GRATIS</b></div>
+                  <div className="price-row"><span>Biaya Penjemputan</span><b style={{ color: 'var(--ok)' }}>GRATIS</b></div>
                   <div className="row" style={{ justifyContent: 'space-between', marginTop: 8 }}><span><b>{selectedTrx.status === 'completed' ? 'Total Diterima' : 'Perkiraan Penerimaan'}</b></span><span className="amount">{rp(selectedTrx.total_amount_rp || Math.round(trxEstTotal))}</span></div>
 
                   {selectedTrx.status === 'completed' && (
@@ -1505,7 +1618,7 @@ export default function App() {
                   <div className="row" style={{ justifyContent: 'space-between', marginTop: 12 }}>
                     <button className="btn secondary small pill" onClick={async () => { const txt = `Lacak pesanan SampahKu ${selectedTrx.id}: ${statusLabel(selectedTrx.status)}`; if (navigator.share) { try { await navigator.share({ title: 'Pelacakan SampahKu', text: txt }); } catch {} } else { await navigator.clipboard?.writeText(txt); setOk('Link pelacakan disalin.'); } }}><Share2 size={14} /> Bagikan</button>
                     {user.role === 'warga' && ['submitted', 'accepted'].includes(selectedTrx.status) && (
-                      <button className="small" style={{ background: 'none', border: 'none', color: '#BA1A1A', fontWeight: 700 }} onClick={async () => { try { await api(`/api/transactions/${selectedTrx.id}/status`, { method: 'POST', token, body: { status: 'cancelled' } }); setOk('Transaksi dibatalkan.'); openTrx(selectedTrx.id); loadTrx(); } catch (e) { setErr(e.message); } }}>Batalkan Pesanan</button>
+                      <button className="small" style={{ background: 'none', border: 'none', color: 'var(--bad)', fontWeight: 700 }} onClick={async () => { try { await api(`/api/transactions/${selectedTrx.id}/status`, { method: 'POST', token, body: { status: 'cancelled' } }); setOk('Transaksi dibatalkan.'); openTrx(selectedTrx.id); loadTrx(); } catch (e) { setErr(e.message); } }}>Batalkan Pesanan</button>
                     )}
                   </div>
                 </div>
@@ -1612,18 +1725,35 @@ export default function App() {
                   <button className={`toggle ${autoCash ? 'on' : ''}`} role="switch" aria-checked={autoCash} aria-label="Auto-cashout harian" onClick={() => { setAutoCash(!autoCash); setOk(autoCash ? 'Auto-cashout dinonaktifkan (demo).' : 'Auto-cashout diaktifkan (demo).'); }} />
                 </div>
 
-                <div className="row span2" style={{ justifyContent: 'space-between' }}><h3 className="row" style={{ margin: 0 }}><Leaf size={18} color="#15803D" /> Dampak Ekologis Saya</h3><span className="small muted">Berdasarkan transaksi selesai</span></div>
-                <div className="grid span2" style={{ gridTemplateColumns: 'repeat(auto-fit,minmax(180px,1fr))' }}>
-                  <div className="card" style={{ textAlign: 'center' }}><span className="icon-tile green" style={{ margin: '0 auto 8px' }}><Recycle size={22} /></span><div className="stat-big" style={{ fontSize: 22 }}>{ecoKg.toFixed(1)} kg</div><div className="small muted">Sampah Terdaur Ulang</div></div>
-                  <div className="card" style={{ textAlign: 'center' }}><span className="icon-tile green" style={{ margin: '0 auto 8px' }}><Cloud size={22} /></span><div className="stat-big" style={{ fontSize: 22 }}>{(ecoKg * 0.8).toFixed(0)} kg CO₂e</div><div className="small muted">Emisi Dicegah</div></div>
-                  <div className="card" style={{ textAlign: 'center' }}><span className="icon-tile green" style={{ margin: '0 auto 8px' }}><Trees size={22} /></span><div className="stat-big" style={{ fontSize: 22 }}>{(ecoKg / 50).toFixed(1)} Pohon</div><div className="small muted">Setara Pohon</div></div>
-                  <div className="card" style={{ textAlign: 'center' }}><span className="icon-tile green" style={{ margin: '0 auto 8px' }}><Droplets size={22} /></span><div className="stat-big" style={{ fontSize: 22 }}>{Math.round(ecoKg * 2)} L</div><div className="small muted">Air Dihemat</div></div>
-                </div>
+                <section className="card span2 metric-strip-card">
+                  <div className="row" style={{ justifyContent: 'space-between', marginBottom: 14 }}>
+                    <h3 className="row" style={{ margin: 0 }}><Leaf size={17} color="var(--ok)" /> Dampak Ekologis Saya</h3>
+                    <span className="small muted">Dihitung dari transaksi selesai</span>
+                  </div>
+                  <div className="metric-strip">
+                    <div className="ms-col">
+                      <span className="ms-label"><Recycle size={14} /> Sampah Terdaur Ulang</span>
+                      <div className="ms-val num">{ecoKg.toFixed(1)}<small>kg</small></div>
+                    </div>
+                    <div className="ms-col">
+                      <span className="ms-label"><Cloud size={14} /> Emisi Dicegah</span>
+                      <div className="ms-val num">{(ecoKg * 0.8).toFixed(0)}<small>kg CO₂e</small></div>
+                    </div>
+                    <div className="ms-col">
+                      <span className="ms-label"><Trees size={14} /> Setara Pohon</span>
+                      <div className="ms-val num">{(ecoKg / 50).toFixed(1)}<small>pohon</small></div>
+                    </div>
+                    <div className="ms-col">
+                      <span className="ms-label"><Droplets size={14} /> Air Dihemat</span>
+                      <div className="ms-val num">{Math.round(ecoKg * 2)}<small>liter</small></div>
+                    </div>
+                  </div>
+                </section>
 
                 <div className="card span2">
-                  <div className="row" style={{ justifyContent: 'space-between' }}><h3 className="row" style={{ margin: 0 }}><Landmark size={18} /> Rekening &amp; E-Wallet</h3><button className="small" style={{ background: 'none', border: 'none', color: '#15803D', fontWeight: 700 }} onClick={() => setOk('Tambah rekening adalah fitur demo — gunakan BCA/GoPay di bawah.')}>+ Tambah</button></div>
-                  <div className="price-row"><span className="icon-tile" style={{ fontWeight: 800, fontSize: 13 }}>BCA</span><span style={{ flex: 1 }}><b>Bank Central Asia</b> <span className="badge b-primary">Utama</span><br /><span className="small muted">8271 •••• ••89 · a.n. {user.name}</span></span><CheckCircle2 size={18} color="#15803D" /></div>
-                  <div className="price-row"><span className="icon-tile green" style={{ fontWeight: 800, fontSize: 12 }}>GoPay</span><span style={{ flex: 1 }}><b>GoPay Indonesia</b> <span className="badge b-gray">E-Wallet</span><br /><span className="small muted">0812-••••-5432 · Terhubung</span></span><CheckCircle2 size={18} color="#15803D" /></div>
+                  <div className="row" style={{ justifyContent: 'space-between' }}><h3 className="row" style={{ margin: 0 }}><Landmark size={18} /> Rekening &amp; E-Wallet</h3><button className="small" style={{ background: 'none', border: 'none', color: 'var(--ok)', fontWeight: 700 }} onClick={() => setOk('Tambah rekening adalah fitur demo — gunakan BCA/GoPay di bawah.')}>+ Tambah</button></div>
+                  <div className="price-row"><span className="icon-tile" style={{ fontWeight: 800, fontSize: 13 }}>BCA</span><span style={{ flex: 1 }}><b>Bank Central Asia</b> <span className="badge b-primary">Utama</span><br /><span className="small muted">8271 •••• ••89 · a.n. {user.name}</span></span><CheckCircle2 size={18} color="var(--ok)" /></div>
+                  <div className="price-row"><span className="icon-tile green" style={{ fontWeight: 800, fontSize: 12 }}>GoPay</span><span style={{ flex: 1 }}><b>GoPay Indonesia</b> <span className="badge b-gray">E-Wallet</span><br /><span className="small muted">0812-••••-5432 · Terhubung</span></span><CheckCircle2 size={18} color="var(--ok)" /></div>
                 </div>
 
                 {lastWithdraw && (
