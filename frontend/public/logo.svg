@@ -1,0 +1,70 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="128" height="128" fill="none">
+  <defs>
+    <linearGradient id="bgGrad" x1="10" y1="6" x2="118" y2="122" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#11533F"/>
+      <stop offset="52%" stop-color="#083225"/>
+      <stop offset="100%" stop-color="#041C14"/>
+    </linearGradient>
+    <radialGradient id="sheen" cx="26%" cy="18%" r="72%">
+      <stop offset="0%" stop-color="#F6E8BE" stop-opacity="0.16"/>
+      <stop offset="100%" stop-color="#F6E8BE" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="frameGold" x1="8" y1="8" x2="120" y2="120" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#F6E8BE" stop-opacity="0.92"/>
+      <stop offset="50%" stop-color="#C9A961" stop-opacity="0.45"/>
+      <stop offset="100%" stop-color="#E9D69E" stop-opacity="0.85"/>
+    </linearGradient>
+    <linearGradient id="goldRibbon" x1="30" y1="24" x2="96" y2="62" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FCF5DE"/>
+      <stop offset="48%" stop-color="#E1C274"/>
+      <stop offset="100%" stop-color="#B9903C"/>
+    </linearGradient>
+    <linearGradient id="emeraldRibbon" x1="32" y1="66" x2="98" y2="104" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#86EFAC"/>
+      <stop offset="48%" stop-color="#22C55E"/>
+      <stop offset="100%" stop-color="#15803D"/>
+    </linearGradient>
+  </defs>
+
+  <!-- Emerald squircle badge -->
+  <rect x="4" y="4" width="120" height="120" rx="28" fill="url(#bgGrad)"/>
+  <rect x="4" y="4" width="120" height="120" rx="28" fill="url(#sheen)"/>
+  <rect x="5" y="5" width="118" height="118" rx="27" stroke="url(#frameGold)" stroke-width="2"/>
+
+  <!-- Subtle inner luxury hairline -->
+  <rect x="11" y="11" width="106" height="106" rx="22" stroke="#E9DDB8" stroke-opacity="0.12" stroke-width="1"/>
+
+  <!-- Upper Gold Ribbon: forms top arch of "S" with integrated circular leaf-arrow tip at top-right -->
+  <!-- Strictly above diagonal gap (y <= 60..62), zero collision with lower ribbon -->
+  <path
+    d="M 88 61
+       C 72 61, 51 60, 40 54
+       C 29 48, 30 34, 42 26
+       C 56 17, 79 19, 92 31
+       L 97 26
+       L 96 44
+       L 78 44
+       L 83 39
+       C 74 31, 58 30, 50 36
+       C 44 40, 44 46, 51 49
+       C 60 53, 75 55, 88 61 Z"
+    fill="url(#goldRibbon)"
+  />
+
+  <!-- Lower Emerald Ribbon: exact 180-degree symmetric partner forming lower arch of "S" + arrow at bottom-left -->
+  <!-- Strictly below diagonal gap (y >= 66..68), creating crisp 6px negative-space channel -->
+  <path
+    d="M 40 67
+       C 56 67, 77 68, 88 74
+       C 99 80, 98 94, 86 102
+       C 72 111, 49 109, 36 97
+       L 31 102
+       L 32 84
+       L 50 84
+       L 45 89
+       C 54 97, 70 98, 78 92
+       C 84 88, 84 82, 77 79
+       C 68 75, 53 73, 40 67 Z"
+    fill="url(#emeraldRibbon)"
+  />
+</svg>

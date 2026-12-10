@@ -64,7 +64,7 @@ async function openConnection() {
       connectionString: isLocalPg ? rawDbUrl : normalizePgUrl(rawDbUrl),
       max: process.env.VERCEL ? 3 : 10,
       idleTimeoutMillis: 15000,
-      connectionTimeoutMillis: 15000,
+      connectionTimeoutMillis: 25000,
       ssl: isLocalPg ? false : { rejectUnauthorized: false },
     });
   } else {
@@ -297,6 +297,9 @@ const PG_TABLES = [
 
 async function applySchemaAndMigrations() {
   if (isPostgres) {
+    // Fast-path: bila tabel terakhir sudah ada di Supabase, lewati 28 round-trip DDL/RLS
+    const ready = await pgPool.query("SELECT to_regclass('public.price_undo_stack') AS tbl");
+    if (ready.rows[0]?.tbl) return;
     for (const stmt of PG_SCHEMA_STATEMENTS) {
       await pgPool.query(stmt);
     }
