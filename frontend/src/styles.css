@@ -219,6 +219,7 @@ input[type=range]{accent-color:var(--primary-600);min-height:32px;padding:0;bord
   box-shadow:var(--shadow-1);display:flex;align-items:center;justify-content:center;font-size:17px;position:relative;color:var(--text);
 }
 .icon-btn:hover{border-color:var(--gold);transform:translateY(-1.5px)}
+.topbar .badge.b-gray{background:rgba(255,255,255,.12);color:#E5EFE9;border-color:rgba(239,226,188,.3)}
 .topbar .icon-btn{background:rgba(255,255,255,.09);border-color:rgba(201,169,97,.38);color:var(--gold-light);box-shadow:none}
 .topbar .icon-btn:hover{background:rgba(201,169,97,.22);border-color:var(--gold-light)}
 .icon-btn .dot{position:absolute;top:8px;right:9px;width:8px;height:8px;border-radius:50%;background:#EF4444;border:1.5px solid #062A20}

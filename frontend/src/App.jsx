@@ -343,7 +343,7 @@ function LabPanel({ nestedTree, token }) {
             <select style={{ width: 190 }} value={gFrom} onChange={(e) => setGFrom(e.target.value)}>{graph?.nodes.map((n) => <option key={n.id} value={n.id}>{n.label}</option>)}</select>
             <ArrowRight size={16} />
             <select style={{ width: 190 }} value={gTo} onChange={(e) => setGTo(e.target.value)}>{graph?.nodes.map((n) => <option key={n.id} value={n.id}>{n.label}</option>)}</select>
-            <button className="btn small" onClick={() => { const g = runDag(); const r = g.shortestPath(gFrom, gTo); setHighlight(r.path); setGInfo(`Dijkstra ${gFrom} → ${gTo}: ${r.path.join(' → ')} (jarak ${r.distance} km)`); }}>Dijkstra</button>
+            <button className="btn small" onClick={() => { const g = runDag(); const r = g.shortestPath(gFrom, gTo); setHighlight(r.path); const distTxt = Number.isFinite(r.distance) ? `${Math.round(r.distance * 100) / 100} km` : '∞ (tidak terhubung)'; setGInfo(`Dijkstra ${gFrom} → ${gTo}: ${r.path.join(' → ') || 'tidak ada jalur'} (jarak ${distTxt})`); }}>Dijkstra</button>
             <button className="btn secondary small" onClick={() => { const g = runDag(); setHighlight([]); setGInfo('BFS: ' + g.bfs(gFrom).join(' → ')); }}>BFS</button>
             <button className="btn secondary small" onClick={() => { const g = runDag(); setHighlight([]); setGInfo('DFS rekursif: ' + g.dfs(gFrom).join(' → ')); }}>DFS</button>
             <button className="btn warn small" onClick={() => { setGraph((gr) => ({ ...gr, edges: gr.edges.filter((e) => !([e.from, e.to].sort().join('|') === [gFrom, gTo].sort().join('|'))) })); setGInfo(`removeEdge(${gFrom},${gTo}) — coba Dijkstra lagi`); }}>removeEdge terpilih</button>

@@ -5,16 +5,14 @@
 
 ## Arsitektur
 ```
-Frontend (React+Vite, port 5173)  --/api proxy-->  Backend (Express, port 4000)
-                                                        |
-                                              SQLite (node:sqlite, backend/data/sampahku.db)
-Modul struktur data: backend/src/dataStructures/ (diimpor juga oleh frontend untuk Lab)
+Frontend (React+Vite, port 5173 / Vercel SPA) --/api--> Backend (Express, port 4000 / Vercel Serverless)
+                                                              |
+                          Supabase PostgreSQL (pg, saat DATABASE_URL aktif)
+                          atau SQLite lokal (node:sqlite, backend/data/sampahku.db)
+Modul struktur data: backend/src/dataStructures/ (dipakai backend & diimpor frontend untuk Lab)
 ```
-- **Keputusan stack yang disederhanakan:** prompt meminta MySQL, tetapi MySQL tidak terpasang di
-  lingkungan demo. Dipakai SQLite dengan skema identik; `database/schema.sql` (MySQL) + `seed.sql`
-  tetap disertakan untuk laporan/impor XAMPP. Transaksi saldo memakai `BEGIN…COMMIT`.
-- Frontend memakai CSS design-system (bukan Tailwind) agar proyek ringan & langsung jalan,
-  dengan token warna/radius persis prompt. Peta memakai SVG buatan sendiri atas Graph.
+- **Arsitektur Dual-Mode Database:** saat `DATABASE_URL` diisi (seperti di produksi Vercel), backend otomatis memakai **Supabase PostgreSQL** (`pg`, 14 tabel + RLS); saat `DATABASE_URL` kosong di lokal, backend otomatis fallback ke **SQLite** bawaan Node.js (`node:sqlite`) tanpa perlu instalasi MySQL lokal. Skema `database/supabase-schema.sql` dan `database/schema.sql` + `seed.sql` (MySQL/XAMPP) tetap disertakan lengkap. Transaksi saldo memakai `BEGIN…COMMIT`.
+- Frontend memakai CSS design-system Dual-Theme (*Quiet Luxury: Light Ivory & Dark Obsidian-Emerald*) dengan animasi Framer Motion, Canvas 2D abstrak, Lucide Icons, dan peta SVG buatan sendiri atas Graph.
 
 ## Struktur folder
 ```
