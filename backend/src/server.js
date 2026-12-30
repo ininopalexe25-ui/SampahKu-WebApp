@@ -11,7 +11,7 @@ import { createHash, randomInt } from 'node:crypto';
 import { existsSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { ensureDbReady, queryAll, queryOne, execute, withTransaction, logActivity, dbDialect } from './db.js';
+import { ensureDbReady, queryAll, queryOne, execute, withTransaction, logActivity, dbDialect, pgFallbackReason } from './db.js';
 import { Tree, Graph, Queue, LinkedList, Stack, mergeSort, binarySearch } from './dataStructures/index.js';
 
 const app = express();
@@ -595,7 +595,12 @@ app.get('/api/health', (_req, res) => {
   res.json({
     ok: true,
     app: 'SampahKu',
-    db: dbDialect === 'postgres' ? 'postgresql (supabase)' : 'sqlite (node:sqlite)',
+    db: dbDialect === 'postgres'
+      ? 'postgresql (supabase)'
+      : pgFallbackReason
+        ? 'sqlite (fallback otomatis)'
+        : 'sqlite (node:sqlite)',
+    ...(pgFallbackReason ? { fallback: true } : {}),
   });
 });
 

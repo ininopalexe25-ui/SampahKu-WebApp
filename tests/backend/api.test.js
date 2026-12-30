@@ -173,3 +173,26 @@ test('Alur lengkap: login, transaksi, timbang -> saldo masuk, chat foto >100KB, 
   assert.equal(stats.status, 200);
   assert.ok(stats.data.gmv >= expectedEarned);
 });
+
+test('Fallback otomatis ke SQLite saat DATABASE_URL Supabase paused / gagal terhubung', async () => {
+  const prevDbUrl = process.env.DATABASE_URL;
+  try {
+    await closeDb();
+    process.env.DATABASE_URL = 'postgresql://postgres.tqlpymbuaemvndcaakxn:pw@127.0.0.1:1/postgres';
+
+    const health = await req('/api/health');
+    assert.equal(health.status, 200);
+    assert.equal(health.data.ok, true);
+    assert.equal(health.data.fallback, true);
+
+    const login = await req('/api/auth/login', {
+      method: 'POST',
+      body: { email: 'warga@demo.id', password: 'demo1234' },
+    });
+    assert.equal(login.status, 200);
+    assert.ok(login.data.token);
+  } finally {
+    process.env.DATABASE_URL = prevDbUrl ?? '';
+    await closeDb();
+  }
+});

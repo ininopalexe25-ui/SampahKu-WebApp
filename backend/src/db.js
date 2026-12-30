@@ -5,6 +5,7 @@
 import './env.js';
 import pg from 'pg';
 import { mkdirSync } from 'node:fs';
+import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import bcrypt from 'bcryptjs';
@@ -19,13 +20,33 @@ pg.types.setTypeParser(1114, (val) =>
 pg.types.setTypeParser(1184, (val) => new Date(val).toISOString());
 
 const here = dirname(fileURLToPath(import.meta.url));
-const rawDbUrl = (process.env.DATABASE_URL || '').trim();
-export const isPostgres = Boolean(rawDbUrl);
-export const dbDialect = isPostgres ? 'postgres' : 'sqlite';
+const getRawDbUrl = () => (process.env.DATABASE_URL || '').trim();
+export let isPostgres = Boolean(getRawDbUrl());
+export let dbDialect = isPostgres ? 'postgres' : 'sqlite';
+export let pgFallbackReason = null;
 
 let pgPool = null;
 let sqliteDb = null;
 let initPromise = null;
+let fallbackPromise = null;
+
+function formatErrorMessage(err) {
+  if (!err) return 'Koneksi database gagal';
+  if (err.message) return err.message;
+  if (Array.isArray(err.errors) && err.errors.length) {
+    return err.errors.map((e) => e?.message || e?.code || String(e)).join('; ');
+  }
+  return String(err);
+}
+
+function shouldFallbackToSqlite(err) {
+  if (process.env.DB_STRICT_PG === '1') return false;
+  const subMsgs = Array.isArray(err?.errors)
+    ? err.errors.map((e) => `${e?.code || ''} ${e?.message || ''}`).join(' ')
+    : '';
+  const msg = `${err?.code || ''} ${err?.message || ''} ${subMsgs} ${err || ''}`;
+  return /tenant or user not found|tenant\/user .* not found|ENOTFOUND|EAI_AGAIN|ECONNREFUSED|ECONNRESET|ETIMEDOUT|timeout expired|Connection terminated|no pg_hba/i.test(msg);
+}
 
 // Konversi placeholder SQL `?` menjadi `$1, $2, ...` untuk PostgreSQL (mengabaikan string literal '...').
 export function toPgSql(sql) {
@@ -56,25 +77,33 @@ function normalizePgUrl(raw) {
   }
 }
 
-async function openConnection() {
-  if (isPostgres) {
-    if (pgPool) return;
-    const isLocalPg = /localhost|127\.0\.0\.1/.test(rawDbUrl) && !/sslmode=require/i.test(rawDbUrl);
-    pgPool = new pg.Pool({
-      connectionString: isLocalPg ? rawDbUrl : normalizePgUrl(rawDbUrl),
-      max: process.env.VERCEL ? 3 : 10,
-      idleTimeoutMillis: 15000,
-      connectionTimeoutMillis: 25000,
-      ssl: isLocalPg ? false : { rejectUnauthorized: false },
-    });
-  } else {
-    if (sqliteDb) return;
-    const { DatabaseSync } = await import('node:sqlite');
-    const dbPath = process.env.DB_PATH || join(here, '..', 'data', 'sampahku.db');
+async function openPostgresConnection(rawUrl) {
+  if (pgPool) return;
+  const isLocalPg = /localhost|127\.0\.0\.1/.test(rawUrl) && !/sslmode=require/i.test(rawUrl);
+  pgPool = new pg.Pool({
+    connectionString: isLocalPg ? rawUrl : normalizePgUrl(rawUrl),
+    max: process.env.VERCEL ? 3 : 10,
+    idleTimeoutMillis: 15000,
+    connectionTimeoutMillis: Number(process.env.PG_CONNECT_TIMEOUT_MS) || 5000,
+    ssl: isLocalPg ? false : { rejectUnauthorized: false },
+  });
+  pgPool.on('error', () => {});
+}
+
+async function openSqliteConnection() {
+  if (sqliteDb) return;
+  const { DatabaseSync } = await import('node:sqlite');
+  const defaultPath = process.env.VERCEL
+    ? join(tmpdir(), 'sampahku.db')
+    : join(here, '..', 'data', 'sampahku.db');
+  const dbPath = process.env.DB_PATH || defaultPath;
+  try {
     if (!dbPath.includes(':memory:')) mkdirSync(dirname(dbPath), { recursive: true });
     sqliteDb = new DatabaseSync(dbPath);
-    sqliteDb.exec('PRAGMA foreign_keys = ON;');
+  } catch {
+    sqliteDb = new DatabaseSync(':memory:');
   }
+  sqliteDb.exec('PRAGMA foreign_keys = ON;');
 }
 
 function makeRunner(pgClient = null) {
@@ -106,23 +135,68 @@ function makeRunner(pgClient = null) {
 
 export async function queryAll(sql, params = []) {
   await ensureDbReady();
-  return makeRunner().all(sql, params);
+  try {
+    return await makeRunner().all(sql, params);
+  } catch (err) {
+    if (isPostgres && shouldFallbackToSqlite(err)) {
+      await activateSqliteFallback(err);
+      return makeRunner().all(sql, params);
+    }
+    throw err;
+  }
 }
 
 export async function queryOne(sql, params = []) {
   await ensureDbReady();
-  return makeRunner().get(sql, params);
+  try {
+    return await makeRunner().get(sql, params);
+  } catch (err) {
+    if (isPostgres && shouldFallbackToSqlite(err)) {
+      await activateSqliteFallback(err);
+      return makeRunner().get(sql, params);
+    }
+    throw err;
+  }
 }
 
 export async function execute(sql, params = []) {
   await ensureDbReady();
-  return makeRunner().run(sql, params);
+  try {
+    return await makeRunner().run(sql, params);
+  } catch (err) {
+    if (isPostgres && shouldFallbackToSqlite(err)) {
+      await activateSqliteFallback(err);
+      return makeRunner().run(sql, params);
+    }
+    throw err;
+  }
+}
+
+async function runSqliteTransaction(fn) {
+  sqliteDb.exec('BEGIN');
+  try {
+    const result = await fn(makeRunner());
+    sqliteDb.exec('COMMIT');
+    return result;
+  } catch (err) {
+    try { sqliteDb.exec('ROLLBACK'); } catch {}
+    throw err;
+  }
 }
 
 export async function withTransaction(fn) {
   await ensureDbReady();
   if (isPostgres) {
-    const client = await pgPool.connect();
+    let client;
+    try {
+      client = await pgPool.connect();
+    } catch (err) {
+      if (shouldFallbackToSqlite(err)) {
+        await activateSqliteFallback(err);
+        return runSqliteTransaction(fn);
+      }
+      throw err;
+    }
     try {
       await client.query('BEGIN');
       const result = await fn(makeRunner(client));
@@ -134,17 +208,8 @@ export async function withTransaction(fn) {
     } finally {
       client.release();
     }
-  } else {
-    sqliteDb.exec('BEGIN');
-    try {
-      const result = await fn(makeRunner());
-      sqliteDb.exec('COMMIT');
-      return result;
-    } catch (err) {
-      try { sqliteDb.exec('ROLLBACK'); } catch {}
-      throw err;
-    }
   }
+  return runSqliteTransaction(fn);
 }
 
 export async function logActivity(userId, action, detail = '') {
@@ -295,30 +360,30 @@ const PG_TABLES = [
   'wallet_mutations', 'activity_logs', 'chat_messages', 'addresses', 'price_undo_stack',
 ];
 
-async function applySchemaAndMigrations() {
-  if (isPostgres) {
-    // Fast-path: bila tabel terakhir sudah ada di Supabase, lewati 28 round-trip DDL/RLS
-    const ready = await pgPool.query("SELECT to_regclass('public.price_undo_stack') AS tbl");
-    if (ready.rows[0]?.tbl) return;
-    for (const stmt of PG_SCHEMA_STATEMENTS) {
-      await pgPool.query(stmt);
-    }
-    // Aktifkan RLS (idempoten) agar akses anon PostgREST Supabase tertutup
-    for (const tbl of PG_TABLES) {
-      try { await pgPool.query(`ALTER TABLE ${tbl} ENABLE ROW LEVEL SECURITY`); } catch {}
-    }
-  } else {
-    sqliteDb.exec(SQLITE_SCHEMA_SQL);
-    // Migrasi aman untuk database SQLite lama
-    const trxCols = sqliteDb.prepare('PRAGMA table_info(transactions)').all().map((r) => r.name);
-    if (!trxCols.includes('pickup_address_id')) sqliteDb.exec('ALTER TABLE transactions ADD COLUMN pickup_address_id INTEGER');
-    if (!trxCols.includes('pickup_address_text')) sqliteDb.exec('ALTER TABLE transactions ADD COLUMN pickup_address_text TEXT');
-    const userCols = sqliteDb.prepare('PRAGMA table_info(users)').all().map((r) => r.name);
-    if (!userCols.includes('reset_token_hash')) sqliteDb.exec('ALTER TABLE users ADD COLUMN reset_token_hash TEXT');
-    if (!userCols.includes('reset_expires')) sqliteDb.exec('ALTER TABLE users ADD COLUMN reset_expires TEXT');
-    const chatCols = sqliteDb.prepare('PRAGMA table_info(chat_messages)').all().map((r) => r.name);
-    if (!chatCols.includes('image_data')) sqliteDb.exec('ALTER TABLE chat_messages ADD COLUMN image_data TEXT');
+async function applyPgSchemaAndMigrations() {
+  // Fast-path: bila tabel terakhir sudah ada di Supabase, lewati 28 round-trip DDL/RLS
+  const ready = await pgPool.query("SELECT to_regclass('public.price_undo_stack') AS tbl");
+  if (ready.rows[0]?.tbl) return;
+  for (const stmt of PG_SCHEMA_STATEMENTS) {
+    await pgPool.query(stmt);
   }
+  // Aktifkan RLS (idempoten) agar akses anon PostgREST Supabase tertutup
+  for (const tbl of PG_TABLES) {
+    try { await pgPool.query(`ALTER TABLE ${tbl} ENABLE ROW LEVEL SECURITY`); } catch {}
+  }
+}
+
+function applySqliteSchemaAndMigrations() {
+  sqliteDb.exec(SQLITE_SCHEMA_SQL);
+  // Migrasi aman untuk database SQLite lama
+  const trxCols = sqliteDb.prepare('PRAGMA table_info(transactions)').all().map((r) => r.name);
+  if (!trxCols.includes('pickup_address_id')) sqliteDb.exec('ALTER TABLE transactions ADD COLUMN pickup_address_id INTEGER');
+  if (!trxCols.includes('pickup_address_text')) sqliteDb.exec('ALTER TABLE transactions ADD COLUMN pickup_address_text TEXT');
+  const userCols = sqliteDb.prepare('PRAGMA table_info(users)').all().map((r) => r.name);
+  if (!userCols.includes('reset_token_hash')) sqliteDb.exec('ALTER TABLE users ADD COLUMN reset_token_hash TEXT');
+  if (!userCols.includes('reset_expires')) sqliteDb.exec('ALTER TABLE users ADD COLUMN reset_expires TEXT');
+  const chatCols = sqliteDb.prepare('PRAGMA table_info(chat_messages)').all().map((r) => r.name);
+  if (!chatCols.includes('image_data')) sqliteDb.exec('ALTER TABLE chat_messages ADD COLUMN image_data TEXT');
 }
 
 async function seedIfEmpty() {
@@ -470,11 +535,50 @@ async function ensureDemoAddresses(runner) {
   await runner.run(sql, [warga.id, 'Kantor', 'Dewi Lestari (Demo)', '0812-0000-0001', 'Jl. Manyar Kertoarjo No. 8, Gubeng, Surabaya', 'Gedung lantai 2, titip satpam', 'j1', 0]);
 }
 
+async function activateSqliteFallback(err) {
+  if (fallbackPromise) return fallbackPromise;
+  fallbackPromise = (async () => {
+    const reason = formatErrorMessage(err);
+    console.warn(`[SampahKu DB] PostgreSQL tidak dapat diakses (${reason}) — beralih otomatis ke SQLite.`);
+    if (pgPool) {
+      try { await pgPool.end(); } catch {}
+      pgPool = null;
+    }
+    isPostgres = false;
+    dbDialect = 'sqlite';
+    pgFallbackReason = reason;
+    await openSqliteConnection();
+    applySqliteSchemaAndMigrations();
+    await seedIfEmpty();
+    initPromise = Promise.resolve();
+  })().finally(() => {
+    fallbackPromise = null;
+  });
+  return fallbackPromise;
+}
+
 export function ensureDbReady() {
   if (!initPromise) {
     initPromise = (async () => {
-      await openConnection();
-      await applySchemaAndMigrations();
+      const rawUrl = getRawDbUrl();
+      if (rawUrl && !pgFallbackReason) {
+        isPostgres = true;
+        dbDialect = 'postgres';
+        try {
+          await openPostgresConnection(rawUrl);
+          await applyPgSchemaAndMigrations();
+          await seedIfEmpty();
+          return;
+        } catch (err) {
+          if (!shouldFallbackToSqlite(err)) throw err;
+          await activateSqliteFallback(err);
+          return;
+        }
+      }
+      isPostgres = false;
+      dbDialect = 'sqlite';
+      await openSqliteConnection();
+      applySqliteSchemaAndMigrations();
       await seedIfEmpty();
     })().catch((err) => {
       initPromise = null;
@@ -486,7 +590,7 @@ export function ensureDbReady() {
 
 export async function closeDb() {
   if (pgPool) {
-    await pgPool.end();
+    try { await pgPool.end(); } catch {}
     pgPool = null;
   }
   if (sqliteDb) {
@@ -494,4 +598,8 @@ export async function closeDb() {
     sqliteDb = null;
   }
   initPromise = null;
+  fallbackPromise = null;
+  pgFallbackReason = null;
+  isPostgres = Boolean(getRawDbUrl());
+  dbDialect = isPostgres ? 'postgres' : 'sqlite';
 }
